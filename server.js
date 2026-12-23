@@ -58,6 +58,8 @@ function jget(d, p) {
 }
 // Majuscules sans accents ni ponctuation (comparaisons nom / prénoms)
 const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
+// Prénoms séparés (sans accents ni apostrophes) : même règle que dans les pages
+const preToks = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/['’`]/g, "").split(/[^A-Z0-9]+/).filter(x => x.length > 1);
 const q = n => '"' + n + '"';
 async function upsert(db, t, id, d, insertOnly = false) {
   const names = ["id"], vals = [id];
@@ -191,13 +193,16 @@ route("public", async (req, res) => {
     const p = { cfg: await getParam(pool, "cfg"), cur: cur || null, ktsite: await getParam(pool, "ktsite") };
     return res.type("application/json").send('{"ok":true,"tables":{"compilation":' + list(comp) + ',"annee_catechetique":' + list(years) + '},"params":' + enc(p) + "}");
   }
-  if (a === "anciens") { // matricule exact, ou nom et prénoms + date de naissance exacte
-    const qq = String(b.q || "").trim(), dn = String(b.dn || "").trim(); if (!qq) fail("Recherche vide");
+  if (a === "anciens") { // matricule exact, ou nom + date + lieu de naissance exacts et au moins un prénom exact
+    const qq = String(b.q || "").trim(), dn = String(b.dn || "").trim(), N = norm(b.nom), L = norm(b.lieu), P = preToks(b.pre);
     const keys = new Set();
-    for (const t of ["historique_inscription", "inscription"]) (await pool.query(`SELECT DISTINCT matricule FROM ${t} WHERE matricule=$1 OR code=$1 LIMIT 20`, [qq])).rows.forEach(r => r.matricule && keys.add(r.matricule));
-    if (!keys.size && /^\d{4}-\d{2}-\d{2}$/.test(dn)) {
-      const toks = norm(qq).split(" ").filter(Boolean);
-      for (const t of ["historique_inscription", "inscription"]) (await pool.query(`SELECT matricule,nom,prenoms FROM ${t} WHERE date_naissance=$1`, [dn])).rows.forEach(r => { const h = " " + norm(r.nom + " " + r.prenoms) + " "; if (r.matricule && toks.every(k => h.includes(k))) keys.add(r.matricule); });
+    if (qq) {
+      for (const t of ["historique_inscription", "inscription"]) (await pool.query(`SELECT DISTINCT matricule FROM ${t} WHERE matricule=$1 OR code=$1 LIMIT 20`, [qq])).rows.forEach(r => r.matricule && keys.add(r.matricule));
+    } else {
+      if (!N || !P.length || !L || !/^\d{4}-\d{2}-\d{2}$/.test(dn)) fail("Nom, prénoms, date et lieu de naissance obligatoires");
+      for (const t of ["historique_inscription", "inscription"]) (await pool.query(`SELECT matricule,nom,prenoms,lieu_naissance FROM ${t} WHERE date_naissance=$1`, [dn])).rows.forEach(r => {
+        const T = preToks(r.prenoms); if (r.matricule && norm(r.nom) === N && norm(r.lieu_naissance) === L && P.some(x => T.includes(x))) keys.add(r.matricule);
+      });
     }
     const K = [...keys].slice(0, 20); if (!K.length) return res.json({ ok: true, hist: [], encours: [] });
     const hist = (await rawRows(pool, "SELECT data FROM historique_inscription WHERE matricule = ANY($1)", [K])).concat(await rawRows(pool, "SELECT data FROM inscription WHERE matricule = ANY($1) AND (annee IS NULL OR annee<>$2)", [K, cur]));

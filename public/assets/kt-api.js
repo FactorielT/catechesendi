@@ -126,8 +126,8 @@
     save: function (DB) { DBREF = DB; if (timer) clearTimeout(timer); timer = setTimeout(flush, 300); return true; },
     alloc: function (kind, o) { var r = xhr("POST", "alloc.php", Object.assign({ kind: kind }, o || {})); if (!r.ok) throw new Error(r.error); return r.code; },
     // ---- recherches publiques (ne renvoient que les fiches correspondant exactement à la recherche)
-    pubAnciens: function (q, dn, DB) {
-      var r = xhr("POST", "public.php?action=anciens", { q: q, dn: dn || "" }); if (!r.ok) return;
+    pubAnciens: function (q, dn, DB, o) { // matricule, ou o = {nom, pre, dn, lieu}
+      var r = xhr("POST", "public.php?action=anciens", Object.assign({ q: q, dn: dn || "" }, o || {})); DB.arch.ins = []; if (!r.ok) return;
       DB.arch.ins = r.hist || [];
       var ids = new Set(DB.r.map(function (d) { return d._id; }));
       (r.encours || []).forEach(function (d) { if (!ids.has(d._id)) { ids.add(d._id); DB.r.push(d); SNAP.set("preinscription|" + d._id, JSON.stringify(d)); if (d.statut === "ins") SNAP.set("inscription|" + d._id, JSON.stringify(d)); } });

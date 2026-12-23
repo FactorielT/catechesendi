@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="light" style="color-scheme:light">
 <head>
 <script>window.KT_HOSTED=true</script>
-<script src="assets/kt-api.js"></script>
+<script src="assets/kt-api.js?v=3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Catéchèse NDI</title>
@@ -395,13 +395,32 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
     <p class="err" id="en"></p><button class="btn rouge" id="vn">VALIDER</button>
     <div class="msg" id="rn" hidden>Matricule attribué : <div class="code" id="cn"></div><p id="rnst" style="margin:6px 0 0;font-weight:700"></p></div></div>
   <div class="card" id="pa" hidden><h2 class="ptitle">PRÉ-INSCRIPTION DES ANCIENS</h2>
-    <p style="text-align:center;color:var(--mut);margin:-8px 0 12px">Saisissez le matricule ou le nom et prénoms de l'ancien catéchumène. La recherche se fait dans l'historique des inscrits et ramène sa dernière inscription.</p>
-    <div class="row srch"><input id="qa" list="qasug" autocomplete="off" placeholder="Matricule (ex : 27-A2156) ou nom et prénoms" style="max-width:420px" aria-label="Matricule ou nom et prénoms de l'ancien"><datalist id="qasug"></datalist><button class="btn" id="sa">Rechercher</button></div><p class="idnote">⚠ Saisissez le nom, les prénoms, la date et le lieu de naissance EXACTEMENT comme sur l'extrait d'acte de naissance ou la CNI. Toute information fantaisiste ne donnera pas de résultat. Si vos informations enregistrées précédemment comportent des erreurs, corrigez-les dans le formulaire : elles seront mises à jour sur toutes vos fiches.</p>
-    <div class="row srch pubdn" id="pubdob" hidden><label for="qadn" style="margin:0;align-self:center;font-weight:700;color:var(--tx)">Date de naissance *</label><input id="qadn" type="date" style="max-width:200px;background:#fff"></div>
-    <p class="pubdn" id="pubhint" style="justify-content:center;margin:2px 0 0;font-size:.85rem;color:var(--mut)" hidden>Recherche par nom : choisissez votre nom dans la liste proposée, puis saisissez votre date de naissance.</p>
-    <p class="err" id="ea"></p>
+    <p class="qlead">Vous étiez déjà inscrit(e) une année précédente ? Retrouvez votre fiche, vérifiez-la, puis validez.</p>
+    <ol class="qsteps"><li><b>1</b>Retrouver ma fiche</li><li><b>2</b>Vérifier et compléter</li><li><b>3</b>Pré-inscription validée</li></ol>
+    <div class="qpanel">
+    <p class="qask" id="qask">Comment voulez-vous rechercher ?</p>
+    <div class="qmode" role="radiogroup" aria-labelledby="qask">
+      <label class="qsw"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 10h4M7 14h7M16 10h1"/></svg><span><b>Par matricule</b><small>Si vous connaissez votre numéro</small></span><input type="radio" name="qamode" value="mat" autocomplete="off"><i></i></label>
+      <label class="qsw"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1-4 4-6 7.500-6s6.500 2 7.500 6"/></svg><span><b>Par nom et prénoms</b><small>Avec la date et le lieu de naissance</small></span><input type="radio" name="qamode" value="nom" autocomplete="off" checked><i></i></label>
+    </div>
+    <div id="qbmat" style="display:none" hidden>
+      <div class="qf"><label for="qa">Matricule <em>*</em></label><input id="qa" autocomplete="off" placeholder="Ex : 27-A2156" aria-required="true"><small>Il figure sur votre ancienne fiche d'inscription.</small></div>
+      <div class="qgo"><button class="btn" id="sa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Rechercher ma fiche</button></div>
+    </div>
+    <div id="qbnom">
+      <div class="qnom">
+      <div class="qf"><label for="qan">Nom <em>*</em></label><input id="qan" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : KOUASSI" aria-required="true"><small>En MAJUSCULES (mis automatiquement).</small></div>
+      <div class="qf"><label for="qap">Prénoms <em>*</em></label><input id="qap" autocomplete="off" placeholder="Ex : AWA MARIE" aria-required="true"><small>Tous les prénoms, ou au moins un prénom exact.</small></div>
+      <div class="qf"><label for="qadn">Date de naissance <em>*</em></label><input id="qadn" type="date" aria-required="true"></div>
+      <div class="qf"><label for="qal">Lieu de naissance <em>*</em></label><input id="qal" autocomplete="off" placeholder="Ex : ABIDJAN" aria-required="true"><small>Exactement comme lors de l'inscription précédente.</small></div>
+      </div>
+      <div class="qgo"><button class="btn" id="san"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Rechercher ma fiche</button></div>
+    </div>
+    <p class="err" id="ea" role="alert"></p>
+    </div>
+    <div class="qtip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500 2.500 20h19z"/><path d="M12 10v4M12 17v.01"/></svg><div><p><b>Recopiez vos informations exactement</b> comme sur l'extrait d'acte de naissance ou la CNI : toute information fantaisiste ne donnera pas de résultat.</p><p>Une erreur dans votre ancienne fiche ? Vous pourrez la corriger à l'étape 2 : elle sera mise à jour sur toutes vos fiches.</p></div></div>
     <div id="alist" hidden><h3 id="acnt"></h3><div class="tw" style="background:#fff;border-radius:10px;margin-bottom:10px"><table><thead><tr><th>Nom et prénoms</th><th>Dernier matricule</th><th>Dernière année</th><th>Catégorie</th><th>Niveau</th><th>Décision</th><th>Années</th><th></th></tr></thead><tbody id="atb"></tbody></table></div></div>
-    <div id="wa" hidden><div class="arow"><div class="code" id="ca"></div><div class="ares" id="ares" aria-live="polite"></div></div><div id="fa"></div><div id="payA"></div><p class="err" id="ea2" style="text-align:center"></p><button class="btn rouge" id="va">VALIDER</button></div></div>
+    <div id="wa" hidden><button type="button" class="qback" id="qback">← Modifier ma recherche</button><div class="arow"><div class="code" id="ca"></div><div class="phres"><div class="phsum"><div class="pv" id="aspv" role="img" aria-label="Pas de photo">Pas de photo</div><button type="button" id="asbt">Ajouter une photo</button></div><div class="ares" id="ares" aria-live="polite"></div></div></div><div id="fa"></div><div id="payA"></div><p class="err" id="ea2" style="text-align:center"></p><button class="btn rouge" id="va">VALIDER</button></div></div>
 </section>
 
 <section id="ins" hidden>
@@ -1007,6 +1026,90 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
 #resp .rpid .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #resp .rpid label{margin:0 0 3px;display:block;font:700 .78rem system-ui;color:#333;text-transform:uppercase}
 #resp .rpid input{height:40px;border:1px solid #aaa;border-radius:6px;padding:0 10px;width:100%;box-sizing:border-box;background:#fff;color:#1d2433}
+/* --- Pré-inscription des anciens --- */
+#pa{background:#F3FBFC;padding:26px 22px 24px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,90,.07)}
+#pa svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pa .ptitle{margin:0 0 4px}
+.qlead{text-align:center;color:#55607a;margin:0 auto 20px;max-width:560px}
+.qsteps{list-style:none;display:flex;justify-content:center;gap:0;max-width:620px;margin:0 auto 22px;padding:0}
+.qsteps li{flex:1;position:relative;text-align:center;font-size:.86rem;font-weight:600;color:#6b7690;line-height:1.3}
+.qsteps li b{position:relative;z-index:1;display:grid;place-items:center;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;background:#fff;border:2px solid #b9cdd6;color:#6b7690;font-size:1rem}
+.qsteps li+li::before{content:"";position:absolute;top:16px;right:50%;width:100%;height:2px;background:#b9cdd6}
+#pa:not(:has(#wa:not([hidden]))) .qsteps li:nth-child(1),#pa:has(#wa:not([hidden])) .qsteps li:nth-child(2){color:var(--pr)}
+#pa:not(:has(#wa:not([hidden]))) .qsteps li:nth-child(1) b,#pa:has(#wa:not([hidden])) .qsteps li:nth-child(2) b{background:var(--pr);border-color:var(--pr);color:#fff;box-shadow:0 0 0 4px rgba(0,0,192,.12)}
+#pa:has(#wa:not([hidden])) .qsteps li:nth-child(1) b,#pa:has(#ea .okc) .qsteps li b{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important;box-shadow:none!important}
+#pa:has(#wa:not([hidden])) .qsteps li:nth-child(1),#pa:has(#ea .okc) .qsteps li{color:var(--ok)!important}
+#pa:has(#wa:not([hidden])) .qsteps li:nth-child(2)::before,#pa:has(#ea .okc) .qsteps li::before{background:var(--ok)}
+.qpanel{max-width:760px;margin:0 auto 14px;background:#fff;border:1px solid #cfe6eb;border-radius:16px;padding:22px}
+#pa:has(#wa:not([hidden])) .qpanel{display:none}
+.qask{margin:0 0 10px;font-weight:700;font-size:1.02rem;color:var(--tx)}
+.qmode{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px}
+.qsw{position:relative;display:flex;align-items:center;gap:12px;margin:0;padding:14px;border:2px solid #dbe3ec;border-radius:14px;background:#fff;color:#55607a;font-size:1rem;cursor:pointer;user-select:none;transition:border-color .15s,background .15s}
+.qsw:hover{border-color:#9fb0dd}
+.qsw span{flex:1;min-width:0}.qsw b{display:block;color:var(--tx);line-height:1.3}.qsw small{display:block;font-size:.82rem;color:#5f6a82;font-weight:400;margin-top:2px}
+.qsw input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0}
+.qsw i{flex:none;position:relative;width:44px;height:26px;border-radius:99px;background:#a9b2c1;transition:background .2s}
+.qsw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.qsw:has(input:checked){border-color:var(--pr);background:#f3f5ff;color:var(--pr)}.qsw:has(input:checked) b{color:var(--pr)}
+.qsw input:checked+i{background:var(--ok)}.qsw input:checked+i::after{transform:translateX(18px)}
+.qsw:has(input:focus-visible){outline:3px solid #f0a92e;outline-offset:2px}
+.qnom{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#qbmat{max-width:420px;margin:0 auto}
+.qf label{display:block;margin:0 0 5px;font-weight:700;font-size:.92rem;color:var(--tx)}.qf label em{color:#c0392b;font-style:normal}
+.qf small{display:block;margin-top:5px;font-size:.82rem;color:#5f6a82}
+#pa .qf input{width:100%;min-height:48px;padding:11px 13px;font-size:1rem;border:1.5px solid #9fb1c4!important;border-radius:11px;background:#fff}
+#pa .qf input::placeholder{color:#8590a5}
+#pa .qf input:focus{outline:0;border-color:var(--pr)!important;box-shadow:0 0 0 4px rgba(0,0,192,.12)}
+#pa .qf.bad input{border-color:#c0392b!important;background:#fff4f2!important}.qf.bad label{color:#a93226}
+.qgo{margin-top:20px;text-align:center}
+#pa .qgo .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;width:100%;max-width:340px;border-radius:12px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,192,.22)}
+#pa .qgo .btn:hover{background:#00009a}#pa .btn:focus-visible{outline:3px solid #f0a92e;outline-offset:2px}
+#ea:empty{display:none}#ea{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:#fdeeec;border:1px solid #f0c3bd;color:#96281b;font-weight:600}
+#ea:has(.okc){background:#e9f7ef;border-color:#b5dfc6;color:var(--ok)}
+.qtip{display:flex;gap:12px;max-width:760px;margin:0 auto;padding:13px 16px;border-radius:14px;background:#fff8e8;border:1px solid #f1dcae;color:#6f4700;font-size:.9rem;line-height:1.5}
+.qtip p{margin:0}.qtip p+p{margin-top:4px}#pa:has(#wa:not([hidden])) .qtip{display:none}
+.qback{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 14px;border:1.5px solid #b7c6d6;border-radius:10px;background:#fff;color:var(--pr);font:600 .95rem system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}.qback:hover{border-color:var(--pr)}
+#pa #wa,#pa #alist{max-width:860px;margin:0 auto}
+#pa #fa,#pa #payA{max-width:none}
+#pa .arow{display:block;margin:0 0 16px;border-radius:16px;overflow:hidden;border:1px solid #cfe6eb;background:#fff}
+#pa .code{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:14px 20px;background:var(--pr);color:#fff;font-size:1.5rem}
+#pa .code::before{content:"Fiche retrouvée · matricule";font:600 .95rem system-ui,-apple-system,"Segoe UI",sans-serif}
+#pa .ares{border:0;border-radius:0;padding:18px 20px;gap:14px 18px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#pa .ares small{text-transform:none;letter-spacing:0;font-size:.82rem}
+#pa .fsec{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin:0 0 16px;padding:20px;border-radius:16px;background:#fff;border:1px solid #cfe6eb}
+#pa .fsec h3{grid-column:1/-1;margin:0;padding:0 0 8px;font-size:1.08rem;border-bottom:2px solid #e3eef2}
+#pa .fsec .idnote,#pa .fsec .frow:has(.photo-w){grid-column:1/-1;margin:0}
+#pa .fsec .frow{display:block;margin:0}
+#pa .fsec .frow>label,#pa .fsec .frow>.flab{display:block;margin:0 0 5px;font-size:.9rem;text-transform:none;letter-spacing:0}
+#pa .fsec .frow input:not([type=radio]):not([type=file]),#pa .fsec select{min-height:46px;border:1.5px solid #b7c6d6;border-radius:11px}
+#pa .fsec input[readonly]{background:#f1f5f8!important}
+#pa .fsec input:focus,#pa .fsec select:focus{outline:0;border-color:var(--pr);box-shadow:0 0 0 4px rgba(0,0,192,.12)}
+#pa #payA{padding:20px;border-radius:16px;background:#fff;border:1px solid #cfe6eb}#pa #payA h3{margin-top:0;font-size:1.08rem}
+#pa .btn.rouge{width:100%;max-width:340px;min-height:52px;margin-top:20px;border-radius:12px}
+#ea2:empty{display:none}
+@media(max-width:640px){#pa{padding:20px 12px}#pa .ares{grid-template-columns:1fr 1fr;padding:16px 14px}#pa .ares>div:first-child{grid-column:1/-1}.qpanel{padding:16px 14px}.qmode,.qnom,#pa .fsec{grid-template-columns:minmax(0,1fr)}.qsteps li{font-size:.78rem}#pa .fsec{padding:16px 14px}}
+@media(prefers-reduced-motion:reduce){.qsw,.qsw i,.qsw i::after{transition:none}}
+/* --- Photo : prendre / ajouter --- */
+.phb{display:flex;flex-wrap:wrap;gap:8px}
+.phb button,#phdlg .pho{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 15px;border:1.5px solid var(--pr);border-radius:11px;background:#fff;color:var(--pr);font:600 .95rem system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
+.phb button:hover,#phdlg .pho:hover{background:#f3f5ff}.phb button.del{border-color:#d9a9a3;color:#a93226}.phb button.del:hover{background:#fff4f2}
+.phb svg,#phdlg svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.phb button:focus-visible,#phdlg button:focus-visible,.phsum button:focus-visible{outline:3px solid #f0a92e;outline-offset:2px}
+.phn{display:block;margin-top:7px;font-size:.82rem;color:#5f6a82}
+#fi.ro .phb,#fi.ro .phn{display:none}
+.phres{display:flex;gap:4px 0;align-items:flex-start}.phres .ares{flex:1 1 0;min-width:0}
+.phsum{flex:none;width:150px;padding:18px 0 18px 20px;text-align:center}
+.phsum .pv{width:130px;height:150px;margin:0 auto 8px;background-color:#f1f5f8}
+.phsum button{border:0;background:none;padding:6px 4px;color:var(--pr);font:600 .9rem system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-width:640px){.phres{display:block}.phsum{width:auto;padding:18px 14px 0}}
+#phdlg{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:20px;border:0;border-radius:18px;background:#fff;color:var(--tx);box-shadow:0 24px 60px rgba(0,0,40,.35);text-align:center}
+#phdlg::backdrop{background:rgba(8,14,40,.6)}
+#phdlg h3{margin:0 0 14px;padding:0;border:0;font-size:1.15rem;color:var(--tx)}
+#phdlg .phc{display:grid;gap:10px}#phdlg .pho{justify-content:center;min-height:52px;width:100%}
+#phdlg .pho.go{background:var(--pr);color:#fff;text-decoration:none}#phdlg .pho.go:hover{background:#00009a}#phdlg .pho.no{border-color:#b7c6d6;color:#45506a}
+#phdlg .phv{position:relative;width:min(260px,70vw);aspect-ratio:13/15;margin:0 auto 14px;border-radius:14px;overflow:hidden;background:#0f1a3a}
+#phdlg .phv video,#phdlg .phv img{width:100%;height:100%;object-fit:cover;display:block}#phdlg .phv video.mir{transform:scaleX(-1)}
+#phdlg .phe{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fdeeec;color:#96281b;font-size:.9rem}
 .idnote{margin:6px 0 10px;padding:9px 12px;border-radius:10px;background:#fff6e5;border:1px solid #f3d9a4;color:#8a5300;font-size:.86rem;font-weight:700;line-height:1.4}
 #resp .rpout{margin-top:26px;text-align:center;min-height:60px}
 #resp .rpname{font:800 1.15rem system-ui,Arial,sans-serif;color:#111;margin:0 0 26px}
@@ -1313,15 +1416,38 @@ async function askV(detail){const v=await cfmShow("❓","Voulez-vous valider cet
 const fmt=n=>Number(n).toLocaleString("fr-FR")+" FCFA";
 const log=(a,c)=>{DB.h.unshift({t:new Date().toLocaleString("fr-FR"),u:$("role").value,a,c});save()};
 
+// ---------- Photo : prendre avec la caméra ou ajouter depuis l'appareil
+const PHW=260,PHH=300,PHS={p:"",st:null,face:"user"};
+const phIco={cam:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h3l1.700-2.500h6.600L17 7.500h3a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500z"/><circle cx="12" cy="13" r="3.700"/></svg>',img:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.700"/><path d="M21 16l-5-5L5 20"/></svg>'};
+function phCrop(src,w,h){const k=Math.max(PHW/w,PHH/h),c=document.createElement("canvas");c.width=PHW;c.height=PHH;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,PHW,PHH);x.drawImage(src,(PHW-w*k)/2,(PHH-h*k)/2,w*k,h*k);return c.toDataURL("image/jpeg",.82)}
+function phLoad(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const r=phCrop(i,i.naturalWidth,i.naturalHeight);URL.revokeObjectURL(u);ok(r)};i.onerror=()=>{URL.revokeObjectURL(u);ko()};i.src=u})}
+function phStop(){if(PHS.st){PHS.st.getTracks().forEach(t=>t.stop());PHS.st=null}}
+function phDlg(){let d=$("phdlg");if(!d){d=document.createElement("dialog");d.id="phdlg";d.setAttribute("aria-labelledby","phti");d.addEventListener("close",phStop);document.body.appendChild(d)}return d}
+function phShow(title,html,acts,err){const d=phDlg();d.innerHTML='<h3 id="phti"></h3>'+(err?'<p class="phe" role="alert"></p>':"")+(html||"")+'<div class="phc"></div>';$("phti").textContent=title;if(err)d.querySelector(".phe").textContent=err;
+  acts.forEach(([t,fn,cls,ic])=>{const b=document.createElement("button");b.type="button";b.className="pho "+(cls||"");b.innerHTML=ic||"";b.append(t);b.onclick=fn;d.querySelector(".phc").appendChild(b)});if(!d.open)d.showModal();return d}
+const phClose=()=>{phStop();const d=phDlg();if(d.open)d.close()};
+function phPick(p,capture){PHS.p=p;const i=document.createElement("input");i.type="file";i.accept="image/*";if(capture)i.setAttribute("capture","user");
+  i.onchange=async()=>{const f=i.files[0];if(!f)return;try{phReview(await phLoad(f),"file")}catch(e){phMenu(p,"Ce fichier n'est pas une image lisible. Choisissez une photo JPG ou PNG.")}};i.click()}
+function phMenu(p,err){phStop();PHS.p=p;phShow(PH[p]?"Modifier la photo":"Ajouter une photo","",[["Prendre une photo",()=>phCam(p),"go",phIco.cam],["Ajouter une photo de l'appareil",()=>phPick(p),"",phIco.img],["Annuler",phClose,"no"]],err)}
+function phReview(u,from){phStop();const p=PHS.p,d=phShow("Cette photo vous convient ?",'<div class="phv"><img alt="Aperçu de la photo"></div>',[["Utiliser cette photo",()=>{setPh(p,u);phClose()},"go"],[from==="cam"?"Reprendre la photo":"Choisir une autre photo",()=>from==="cam"?phCam(p):phPick(p)],["Annuler",phClose,"no"]]);d.querySelector("img").src=u}
+async function phCam(p){PHS.p=p;phStop();
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){if(matchMedia("(pointer:coarse)").matches)return phPick(p,true);return phMenu(p,"La caméra n'est pas disponible dans ce navigateur. Ajoutez une photo de l'appareil.")}
+  const front=PHS.face==="user",d=phShow("Prendre une photo",'<div class="phv"><video autoplay playsinline muted'+(front?' class="mir"':"")+'></video></div>',[["Prendre la photo",()=>{const v=d.querySelector("video");if(v&&v.videoWidth)phReview(phCrop(v,v.videoWidth,v.videoHeight),"cam")},"go",phIco.cam],["Annuler",phClose,"no"]]);
+  const v=d.querySelector("video"),b=d.querySelector(".pho.go");b.disabled=true;
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:PHS.face,width:{ideal:1280},height:{ideal:720}}});
+    if(!d.open||!v.isConnected){st.getTracks().forEach(t=>t.stop());return}
+    PHS.st=st;v.srcObject=st;b.disabled=false;
+    const cams=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==="videoinput");
+    if(cams.length>1&&v.isConnected&&matchMedia("(pointer:coarse)").matches){const s=document.createElement("button");s.type="button";s.className="pho";s.textContent="Changer de caméra";s.onclick=()=>{PHS.face=front?"environment":"user";phCam(p)};b.after(s)}
+  }catch(e){if(!d.open||!v.isConnected)return;phMenu(p,e&&e.name==="NotAllowedError"?"L'accès à la caméra a été refusé. Autorisez-la dans le navigateur, ou ajoutez une photo de l'appareil.":"Aucune caméra utilisable n'a été trouvée. Ajoutez une photo de l'appareil.")}}
 function buildForm(box,p,FL,ST){FL=FL||F;ST=ST||SEC;FMAP[p]=FL;SMAP[p]=ST;const isA=FL===FA;
   box.innerHTML="";let sec="",g;
   FL.forEach(([k,l,t,o,s,rq,dep])=>{
     if(s!==sec){sec=s;g=document.createElement("div");g.className="fsec"+(s==="i"||s==="c"?" grey":"");const h=document.createElement("h3");h.textContent=ST[s];g.appendChild(h);box.appendChild(g);
       if(s==="i"){const nt=document.createElement("p");nt.className="idnote";nt.textContent="⚠ Saisissez le nom, les prénoms, la date et le lieu de naissance EXACTEMENT comme sur l'extrait d'acte de naissance ou la CNI. Toute information fantaisiste ne donnera pas de résultat.";g.appendChild(nt);const pw=document.createElement("div");pw.className="frow";
-        pw.innerHTML='<span class="flab">Photo '+(isA?"de l\'animateur(trice)":"du catéchumène")+' (facultative)</span><div class="photo-w" style="margin:0"><div class="pv" id="'+p+'pv">Photo<br>(facultative)</div><div><input type="file" id="'+p+'pf" accept="image/*" aria-label="Photo du catéchumène (facultative)" style="max-width:260px"><br><button type="button" class="btn sec" id="'+p+'px" style="margin-top:6px;padding:6px 12px" hidden>Retirer la photo</button></div></div>';
+        pw.innerHTML='<span class="flab">Photo '+(isA?"de l\'animateur(trice)":"du catéchumène")+'</span><div class="photo-w" style="margin:0"><div class="pv" id="'+p+'pv">Photo</div><div><div class="phb"><button type="button" id="'+p+'pc">'+phIco.cam+'Prendre une photo</button><button type="button" id="'+p+'pf">'+phIco.img+'Ajouter une photo</button><button type="button" class="del" id="'+p+'px" hidden>Retirer</button></div><small class="phn">Visage bien visible, de face. JPG ou PNG.</small></div></div>';
         g.appendChild(pw);
-        pw.querySelector("input").onchange=async ev=>{const f=ev.target.files[0];if(f)setPh(p,await img(f,260))};
-        pw.querySelector("button").onclick=()=>{setPh(p,"");pw.querySelector("input").value=""}}}
+        $(p+"pc").onclick=()=>phCam(p);$(p+"pf").onclick=()=>phPick(p);$(p+"px").onclick=()=>setPh(p,"")}}
     const w=document.createElement("div");w.className="frow";w.id=p+k+"_w";
     const lb=document.createElement("label");lb.textContent=l+(rq?" *":"");w.appendChild(lb);
     let e;
@@ -1338,7 +1464,8 @@ function buildForm(box,p,FL,ST){FL=FL||F;ST=ST||SEC;FMAP[p]=FL;SMAP[p]=ST;const 
     if(k==="parr"){const m=document.createElement("p");m.className="pmsg";m.id=p+"parmsg";m.hidden=true;m.textContent="PRIÈRE DE TROUVER UN(E) PARRAIN / MARRAINE SVP";g.appendChild(m)}});
   deps(p)
 }
-function setPh(p,u){PH[p]=u||"";const v=$(p+"pv");if(!v)return;v.style.backgroundImage=u?"url("+u+")":"";v.textContent=u?"":"";if(!u)v.innerHTML="Photo<br>(facultative)";v.classList.toggle("has",!!u);$(p+"px").hidden=!u}
+function setPh(p,u){PH[p]=u||"";const v=$(p+"pv");if(!v)return;v.style.backgroundImage=u?"url("+u+")":"";v.textContent=u?"":"";if(!u)v.innerHTML="Photo";v.classList.toggle("has",!!u);$(p+"px").hidden=!u;
+  if(p==="a_"&&$("aspv")){const z=$("aspv");z.style.backgroundImage=u?"url("+u+")":"";z.textContent=u?"":"Pas de photo";z.classList.toggle("has",!!u);z.setAttribute("aria-label",u?"Photo du catéchumène":"Pas de photo");$("asbt").textContent=u?"Modifier la photo":"Ajouter une photo"}}
 function deps(p){(FMAP[p]||F).forEach(([k,,,,,,d])=>{if(!d)return;if(d.includes("=")){const [a,v]=d.split("="),off=!$(p+a).value.startsWith(v),e=$(p+k);e.disabled=off;$(p+k+"_w").classList.toggle("off",off);if(off)e.value=""}else $(p+k+"_w").hidden=$(p+d).value!=="OUI"});if($(p+"parmsg"))$(p+"parmsg").hidden=$(p+"parr").value!=="NON";if(p==="n_"||p==="a_")updPay(p)}
 const collect=p=>{const o={};(FMAP[p]||F).forEach(f=>o[f[0]]=$(p+f[0]).value.trim());o.photo=PH[p]||"";return o};
 function fillPList(e,v){e.innerHTML="";["",...sortFr(DB.cfg.prof)].forEach(x=>{const op=document.createElement("option");op.value=x;op.textContent=x||"— Choisir —";e.appendChild(op)});
@@ -2238,27 +2365,40 @@ function findCur(code){return findIn(DB.r,code)}
 let curA=null;
 const nivLabel=n=>(F.find(f=>f[0]==="niv")[3].split(";").find(x=>x.startsWith(String(n)))||"");
 const isMatQ=q=>/^\d{2}-\S+$/.test(q.trim());
-function qaInput(){const q=$("qa").value.trim(),m=isMatQ(q),dl=$("qasug");
-  if(PUBLIC){$("pubdob").hidden=!q||m;$("pubhint").hidden=!q||m}
-  if(PUBLIC)$("pubhint").textContent=DB.arch.ins.length?"Recherche par nom : choisissez votre nom dans la liste proposée, puis saisissez votre date de naissance.":"Recherche par nom : la table HISTORIQUE INSCRIPTION est vide sur cet appareil. L'équipe de catéchèse doit d'abord la remplir (application › Administration › Importation Excel). En attendant, utilisez votre matricule.";
-  dl.innerHTML="";if(m||q.length<2)return;const toks=sansAcc(q).split(/\s+/).filter(Boolean),seen=new Set();
-  for(const d of DB.arch.ins){const nm=d.nom+" "+d.prenom,h=sansAcc(nm);if(toks.every(t=>h.includes(t))&&!seen.has(h)){seen.add(h);const o=document.createElement("option");o.value=nm;dl.appendChild(o);if(seen.size>=12)break}}}
-$("qa").addEventListener("input",qaInput);
+// mode de recherche des anciens : "mat" (matricule) ou "nom" (nom et prénoms)
+const qaMode=()=>document.querySelector('input[name="qamode"]:checked').value;
+const QAF=["qan","qap","qadn","qal"];
+function qaClear(){["qa",...QAF].forEach(i=>{$(i).value="";$(i).parentNode.classList.remove("bad")})}
+function qaSetMode(){const m=qaMode()==="mat";qaClear();$("qbmat").hidden=!m;$("qbmat").style.display=m?"":"none";$("qbnom").hidden=m;
+  curA=null;$("wa").hidden=true;$("alist").hidden=true;$("ea").textContent="";$(m?"qa":"qan").focus()}
+$("asbt").onclick=()=>phMenu("a_");
+$("qback").onclick=()=>{curA=null;$("wa").hidden=true;$("ea").textContent="";$("pa").scrollIntoView({block:"start"});$(qaMode()==="mat"?"qa":"qan").focus({preventScroll:true})};
+["qa",...QAF].forEach(i=>$(i).addEventListener("input",()=>$(i).parentNode.classList.remove("bad")));
+document.querySelectorAll('input[name="qamode"]').forEach(r=>r.addEventListener("change",qaSetMode));
+// Identité d'un ancien : nom, date et lieu de naissance identiques + au moins un prénom exact (accents, majuscules et ponctuation ignorés ; même règle dans server.js)
+const idNorm=t=>sansAcc(String(t||"")).replace(/[^A-Z0-9]+/g," ").trim();
+const preToks=t=>sansAcc(String(t||"")).replace(/['’`]/g,"").split(/[^A-Z0-9]+/).filter(x=>x.length>1);
+const idMatch=(d,o)=>{const T=preToks(d.prenom);return !!idNorm(o.nom)&&idNorm(d.nom)===idNorm(o.nom)&&!!o.dn&&String(d.dn||"").slice(0,10)===o.dn&&!!idNorm(o.lieu)&&idNorm(d.lieu)===idNorm(o.lieu)&&preToks(o.pre).some(x=>T.includes(x))};
 function personsIn(L){const m=new Map();L.forEach(d=>{const k=d.pid||d.code;if(!m.has(k))m.set(k,[]);m.get(k).push(d)});
   return [...m.values()].map(h=>h.sort((x,y)=>(y.annee||"").localeCompare(x.annee||"")))}
-$("sa").onclick=()=>{if(window.KTAPI&&PUBLIC)KTAPI.pubAnciens($("qa").value.trim(),($("qadn")||{}).value||"",DB);
+$("san").onclick=$("sa").onclick=()=>{
   curA=null;$("wa").hidden=true;$("alist").hidden=true;$("ea").textContent="";
-  const q=$("qa").value.trim();if(!q){$("ea").textContent="Saisissez un matricule ou un nom.";return}
-  let P;const AS=ancSrc(),hit=findIn(AS,q);
-  if(hit)P=[AS.filter(d=>d.pid===hit.pid)];
-  else{const toks=sansAcc(q).split(/\s+/).filter(Boolean);P=personsIn(AS.filter(d=>{const h=sansAcc(d.nom+" "+d.prenom);return toks.every(t=>h.includes(t))}))}
+  const parMat=qaMode()==="mat";let P;
+  if(parMat){const q=cleanC($("qa").value);if(!q){$("qa").parentNode.classList.add("bad");$("ea").textContent="Saisissez un matricule.";$("qa").focus();return}
+    if(window.KTAPI&&PUBLIC)KTAPI.pubAnciens(q,"",DB);
+    const AS=ancSrc(),hit=findIn(AS,q);if(!hit){$("ea").textContent="Aucun ancien avec le matricule « "+q+" » dans l'historique des inscrits.";return}
+    P=[AS.filter(d=>d.pid===hit.pid)]}
+  else{const miss=[["qan","le nom"],["qap","au moins un prénom"],["qadn","la date de naissance"],["qal","le lieu de naissance"]].filter(([i])=>!$(i).value.trim());
+    QAF.forEach(i=>$(i).parentNode.classList.toggle("bad",miss.some(x=>x[0]===i)));
+    if(miss.length){$("ea").textContent="Informations obligatoires manquantes : "+miss.map(x=>x[1]).join(", ")+".";$(miss[0][0]).focus();return}
+    const o={nom:$("qan").value.trim(),pre:$("qap").value.trim(),dn:$("qadn").value,lieu:$("qal").value.trim()};
+    if(window.KTAPI&&PUBLIC)KTAPI.pubAnciens("",o.dn,DB,o);
+    P=personsIn(ancSrc()).filter(h=>h.some(d=>idMatch(d,o)))}
   P=P.map(h=>h.slice().sort((x,y)=>(y.annee||"").localeCompare(x.annee||""))).filter(h=>h.length);
   // même personne (nom, prénoms, date de naissance) avec plusieurs matricules dans l'historique : on regroupe et on garde la dernière année
   {const M=new Map();P.forEach(h=>{const d=h[0],k=d.dn?sansAcc(d.nom+d.prenom).replace(/[^A-Z]/g,"")+"|"+d.dn:"#"+(d.pid||d.code);M.set(k,(M.get(k)||[]).concat(h))});
    P=[...M.values()].map(h=>h.sort((x,y)=>(y.annee||"").localeCompare(x.annee||""))).filter(h=>visible(h[0]))}
-  if(PUBLIC&&!hit){if(isMatQ(q)){$("ea").textContent="Aucun ancien avec le matricule « "+q+" » dans l'historique des inscrits.";return}
-    const dn=$("qadn").value;if(!dn){$("ea").textContent="Recherche par nom : saisissez aussi votre date de naissance.";$("qadn").focus();return}P=P.filter(h=>h.some(d=>d.dn===dn))}
-  if(!P.length){$("ea").textContent="Aucun ancien trouvé pour « "+q+" » dans l'historique des inscrits. Seuls les catéchumènes inscrits d'une année précédente sont des anciens.";return}
+  if(!P.length){$("ea").textContent="Aucun résultat. Le nom, la date et le lieu de naissance doivent être identiques à ceux de l'inscription précédente, avec au moins un prénom exact.";return}
   if(P.length===1)return ancLoad(P[0]);
   $("acnt").textContent=P.length+" anciens trouvés : choisissez le bon";const tb=$("atb");tb.innerHTML="";
   P.sort((x,y)=>(x[0].nom+x[0].prenom).localeCompare(y[0].nom+y[0].prenom,"fr")).forEach(h=>{const d=h[0],tr=document.createElement("tr");
@@ -2280,10 +2420,10 @@ function ancLoad(H){
   const pc=document.createElement("div");pc.className="parc";const pl=document.createElement("small");pl.textContent="Parcours";pc.appendChild(pl);
   H.filter((x,i)=>H.findIndex(y=>y.annee===x.annee)===i).reverse().forEach(h=>{const sp=document.createElement("span");sp.className="pstep";const y=document.createElement("b");y.textContent=h.annee;const t=document.createElement("span");t.textContent=" "+nivNum(h.niv)+"ème · "+(h.decision||"—");if(nivNum(h.niv)==="1")t.textContent=" 1ère · "+(h.decision||"—");t.style.color=DECC[h.decision]||"";sp.append(y,t);pc.appendChild(sp)});
   a.appendChild(pc);
-  SELOP["a_"]="";$("ea2").textContent="";fill("a_",curA);$("a_annee").value=ANNEE;if(prop&&(red||+nivNum(curA.niv)<MAXN(curA.cat)))$("a_niv").value=prop;
+  SELOP["a_"]="";$("ea2").textContent="";fill("a_",curA);if(!curA.photo)setPh("a_",(H.find(x=>x.photo)||{}).photo||"");$("a_annee").value=ANNEE;if(prop&&(red||+nivNum(curA.niv)<MAXN(curA.cat)))$("a_niv").value=prop;
   const p=document.createElement("p");p.className="anote";p.textContent="Niveau proposé pour "+ANNEE+" : "+($("a_niv").value||"—")+(red?(curA.decision?" (même niveau : décision « "+curA.decision+" »)":" (même niveau : décision non renseignée)"):"")+(+nivNum(curA.niv)>=MAXN(curA.cat)&&!red?" (dernier niveau atteint"+(curA.cat==="ADULTE"?" : le parcours adulte se termine en 4ème année":"")+")":"")+" — modifiable dans le formulaire.";
   if(DECWARN.includes(curA.decision)){p.style.color="#c0392b";p.textContent="Attention : décision « "+curA.decision+" » pour "+curA.annee+". "+p.textContent}
-  a.appendChild(p)}
+  a.appendChild(p);$("pa").scrollIntoView({block:"start"})}
 $("va").onclick=async()=>{
   if(!curA)return;$("ea2").textContent="";
   if(!DB.cur){$("ea2").textContent="Aucune année catéchétique ouverte.";return}
@@ -2294,7 +2434,7 @@ $("va").onclick=async()=>{
   const n=Object.assign({},o,{pid:curA.pid,ancien:1,ancCode:curA.code,ancAnnee:curA.annee,mat:curA.mat||"",decision:curA.decision||""});if(curA.test)n.test=1;
   n.pay=r.pay;n.nom=n.nom.toUpperCase();n.annee=ANNEE;n.cree=new Date().toISOString();n.code=curA.mat||curA.code||nextCode(n);n.mat=n.code;applyPayStatus(n,"ANCIEN(NE)",curA.annee);
   const nfix=idFixRecord(curA.pid||n.pid,n,curA);DB.r.push(n);log((n.statut==="ins"?"Pré-inscription + inscription ancien — payé "+n.pay.op:"Pré-inscription ancien")+" pour "+ANNEE+" (matricule conservé)",n.code);save();
-  $("wa").hidden=true;$("qa").value="";
+  $("wa").hidden=true;qaClear();
   $("ea").innerHTML="";const sp=document.createElement("span");sp.className="okc";sp.textContent="✔ Pré-inscrit(e) pour "+ANNEE+" avec son matricule "+n.code+" (inchangé). "+payStLbl(n);if(n.statut!=="ins")sp.style.color="#b26a00";$("ea").appendChild(sp);
   curA=null;fill("a_",{});resetPay("a_");await infoMsg("Enregistrement réussi");showFiche(n);pubDone()};
 
@@ -2401,7 +2541,7 @@ $("sd").onclick=()=>{
     const t5=document.createElement("td"),sp=document.createElement("span");sp.className="tag "+r.statut;sp.textContent=(r.statut==="ins"?"Inscrit":"Pré-inscrit")+(r.archive?" · archivé":"");t5.appendChild(sp);tr.appendChild(t5);
     const t6=document.createElement("td"),b=document.createElement("button");b.type="button";b.className="btn sec";b.style.padding="5px 10px";b.textContent="Afficher";b.onclick=()=>dupLoad(r);t6.appendChild(b);tr.appendChild(t6);tb.appendChild(tr)});
   $("dres").hidden=false};
-[["qd","sd"],["qa","sa"],["qi","si"]].forEach(([i,b])=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")$(b).click()}));
+[["qd","sd"],["qa","sa"],...QAF.map(i=>[i,"san"]),["qi","si"]].forEach(([i,b])=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")$(b).click()}));
 let LROWS=[];
 const recuOf=d=>d.recu!==undefined?d.recu:(d.imp&&d.code&&d.code!==d.mat?d.code:"");
 function listMeta(){const p=[];const y=LMODE==="hins"?($("fy").value||"toutes les années"):ANNEE;p.push("Année : "+y);p.push("Catégorie : "+($("fcat").value||"toutes"));p.push("Niveau : "+($("fniv").value||"tous"));if($("fprof").value)p.push("Classe/Profession : "+$("fprof").value);if($("fjour").value)p.push("Jour : "+$("fjour").value);if($("flt").value.trim())p.push("Recherche : "+$("flt").value.trim());return p.join(" · ")}
@@ -2869,7 +3009,7 @@ $("tload").onclick=async()=>{
   if((+DB.cfg.mat.next||1)<num)DB.cfg.mat.next=Math.max(num,2047);
   ["ENFANT","JEUNE","ADULTE"].forEach((k,i)=>{if(!DB.cfg.frais[k])DB.cfg.frais[k]=[5000,7500,10000][i]});
   log("Chargement des données de test ("+n+" fiches)","");save();syncYear();renderParam();
-  $("tmsg").className="okc";$("tmsg").textContent="✔ "+n+" fiches de test chargées. Essayez : Catéchumènes › Pré-inscription des anciens, puis recherchez « KOUASSI », « YAO », « 23-E1001 » ou « KOFFI ».";await infoMsg("Enregistrement réussi")};
+  $("tmsg").className="okc";$("tmsg").textContent="✔ "+n+" fiches de test chargées. Essayez : Catéchumènes › Pré-inscription des anciens, puis recherchez le matricule « 23-E1001 ».";await infoMsg("Enregistrement réussi")};
 $("tclear").onclick=async()=>{if(!await askV("Effacement de toutes les fiches de test (vos vraies fiches ne sont pas touchées)."))return;
   const c=DB.r.length+DB.arch.ins.length+DB.arch.pre.length+DB.anim.length+DB.arch.anim.length;
   DB.r=DB.r.filter(d=>!d.test);DB.arch.ins=DB.arch.ins.filter(d=>!d.test);DB.arch.pre=DB.arch.pre.filter(d=>!d.test);DB.anim=DB.anim.filter(d=>!d.test);DB.arch.anim=DB.arch.anim.filter(d=>!d.test);
