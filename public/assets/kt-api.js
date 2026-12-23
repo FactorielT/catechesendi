@@ -127,11 +127,16 @@
     alloc: function (kind, o) { var r = xhr("POST", "alloc.php", Object.assign({ kind: kind }, o || {})); if (!r.ok) throw new Error(r.error); return r.code; },
     // ---- recherches publiques (ne renvoient que les fiches correspondant exactement à la recherche)
     pubAnciens: function (q, dn, DB, o) { // matricule, ou o = {nom, pre, dn, lieu}
-      var r = xhr("POST", "public.php?action=anciens", Object.assign({ q: q, dn: dn || "" }, o || {})); DB.arch.ins = []; if (!r.ok) return;
+      var r = xhr("POST", "public.php?action=anciens", Object.assign({ q: q, dn: dn || "" }, o || {})); DB.arch.ins = []; if (!r.ok || r.verrou) return r;
       DB.arch.ins = r.hist || [];
-      var ids = new Set(DB.r.map(function (d) { return d._id; }));
+      var neuf = new Set((r.encours || []).map(function (d) { return d._id; }));
+      DB.r = DB.r.filter(function (d) { return !neuf.has(d._id); }); // toujours la version la plus récente de la base
+      var ids = new Set();
       (r.encours || []).forEach(function (d) { if (!ids.has(d._id)) { ids.add(d._id); DB.r.push(d); SNAP.set("preinscription|" + d._id, JSON.stringify(d)); if (d.statut === "ins") SNAP.set("inscription|" + d._id, JSON.stringify(d)); } });
+      return r;
     },
+    // fiche déjà pré-inscrite : mise à jour des informations personnelles seulement (contrôlée par le serveur)
+    pubMaj: function (o) { return post("public.php?action=maj", o); },
     pubAnimateurs: function (q, DB) {
       var r = xhr("POST", "public.php?action=animateurs", { q: q }); if (!r.ok) return;
       var mine = (DB.anim || []).filter(function (d) { return !SNAP.has("animateur|" + d._id); });

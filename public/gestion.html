@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="light" style="color-scheme:light">
 <head>
 <script>window.KT_HOSTED=true</script>
-<script src="assets/kt-api.js?v=3"></script>
+<script src="assets/kt-api.js?v=4"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Catéchèse NDI</title>
@@ -409,17 +409,18 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
     <div id="qbnom">
       <div class="qnom">
       <div class="qf"><label for="qan">Nom <em>*</em></label><input id="qan" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : KOUASSI" aria-required="true"><small>En MAJUSCULES (mis automatiquement).</small></div>
-      <div class="qf"><label for="qap">Prénoms <em>*</em></label><input id="qap" autocomplete="off" placeholder="Ex : AWA MARIE" aria-required="true"><small>Tous les prénoms, ou au moins un prénom exact.</small></div>
+      <div class="qf"><label for="qap">Prénoms <em>*</em></label><input id="qap" autocomplete="off" placeholder="Ex : AWA MARIE" aria-required="true"><small>Tous, ou 1 prénom exact si vous en avez 1 ou 2, et au moins 2 si vous en avez 3 ou plus.</small></div>
       <div class="qf"><label for="qadn">Date de naissance <em>*</em></label><input id="qadn" type="date" aria-required="true"></div>
       <div class="qf"><label for="qal">Lieu de naissance <em>*</em></label><input id="qal" autocomplete="off" placeholder="Ex : ABIDJAN" aria-required="true"><small>Exactement comme lors de l'inscription précédente.</small></div>
       </div>
       <div class="qgo"><button class="btn" id="san"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Rechercher ma fiche</button></div>
     </div>
     <p class="err" id="ea" role="alert"></p>
+    <div class="qlk" id="qlk" hidden><p id="qlkt" role="status"></p><div class="row"><div class="qf"><label for="qlkd">Date de naissance <em>*</em></label><input id="qlkd" type="date" aria-required="true"></div><button type="button" class="btn" id="qlkb">Ouvrir ma fiche</button></div></div>
     </div>
     <div class="qtip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500 2.500 20h19z"/><path d="M12 10v4M12 17v.01"/></svg><div><p><b>Recopiez vos informations exactement</b> comme sur l'extrait d'acte de naissance ou la CNI : toute information fantaisiste ne donnera pas de résultat.</p><p>Une erreur dans votre ancienne fiche ? Vous pourrez la corriger à l'étape 2 : elle sera mise à jour sur toutes vos fiches.</p></div></div>
     <div id="alist" hidden><h3 id="acnt"></h3><div class="tw" style="background:#fff;border-radius:10px;margin-bottom:10px"><table><thead><tr><th>Nom et prénoms</th><th>Dernier matricule</th><th>Dernière année</th><th>Catégorie</th><th>Niveau</th><th>Décision</th><th>Années</th><th></th></tr></thead><tbody id="atb"></tbody></table></div></div>
-    <div id="wa" hidden><button type="button" class="qback" id="qback">← Modifier ma recherche</button><div class="arow"><div class="code" id="ca"></div><div class="phres"><div class="phsum"><div class="pv" id="aspv" role="img" aria-label="Pas de photo">Pas de photo</div><button type="button" id="asbt">Ajouter une photo</button></div><div class="ares" id="ares" aria-live="polite"></div></div></div><div id="fa"></div><div id="payA"></div><p class="err" id="ea2" style="text-align:center"></p><button class="btn rouge" id="va">VALIDER</button></div></div>
+    <div id="wa" hidden><button type="button" class="qback" id="qback">← Modifier ma recherche</button><div class="dupbox"><p id="duptx" role="status"></p><button type="button" class="btn dupbtn" id="a_dup">Rééditer ma fiche (duplicata)</button></div><div class="arow"><div class="code" id="ca"></div><div class="phres"><div class="phsum"><div class="pv" id="aspv" role="img" aria-label="Pas de photo">Pas de photo</div><button type="button" id="asbt">Ajouter une photo</button></div><div class="ares" id="ares" aria-live="polite"></div></div></div><div id="fa"></div><div id="payA"></div><p class="err" id="ea2" style="text-align:center"></p><button class="btn rouge" id="va">VALIDER</button><div class="dupact"><button type="button" class="btn" id="a_dsave">Enregistrer mes modifications</button><button type="button" class="btn sec" id="a_dup2">Rééditer ma fiche sans modification</button></div></div></div>
 </section>
 
 <section id="ins" hidden>
@@ -1088,6 +1089,22 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
 #ea2:empty{display:none}
 @media(max-width:640px){#pa{padding:20px 12px}#pa .ares{grid-template-columns:1fr 1fr;padding:16px 14px}#pa .ares>div:first-child{grid-column:1/-1}.qpanel{padding:16px 14px}.qmode,.qnom,#pa .fsec{grid-template-columns:minmax(0,1fr)}.qsteps li{font-size:.78rem}#pa .fsec{padding:16px 14px}}
 @media(prefers-reduced-motion:reduce){.qsw,.qsw i,.qsw i::after{transition:none}}
+/* --- Ancien déjà pré-inscrit : duplicata et informations personnelles --- */
+.dupbox{display:none}
+#pa.dupm .dupbox{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin:0 0 16px;padding:18px 20px;border-radius:16px;background:#eef3ff;border:1px solid #c3cff5}
+.dupbox p{flex:1 1 320px;margin:0;color:#24305e;line-height:1.5}.dupbox p b{display:block;font-size:1.05rem;color:var(--tx)}
+#pa .dupbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:11px 20px;border-radius:12px;font-weight:700}
+#pa .dupbtn:hover{background:#00009a}
+#pa.dupm:has(#wa:not([hidden])) .qsteps,#pa.dupm:has(#wa:not([hidden])) .qlead,#pa.dupm #payA,#pa.dupm #va,#pa:not(.dupm) .dupact{display:none}
+#pa.dupm:has(#wa:not([hidden])) .ptitle{margin-bottom:18px}
+#pa.dupm .code::before{content:"Déjà enregistré(e) · matricule"}
+.dupact{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
+#pa .dupact .btn{flex:1 1 280px;max-width:380px;min-height:52px;margin:0;border-radius:12px;font-weight:700;font-size:1rem}
+#pa.dupro #asbt,#pa.dupro .phb,#pa.dupro .phn,#pa.dupro #a_dsave{display:none}
+#pa .fsec .frow.nomod>label::after{content:"non modifiable";margin-left:8px;padding:1px 8px;border-radius:99px;background:#e6eaf1;color:#4a5570;font-weight:600;font-size:.76rem}
+#pa .fsec .frow.nomod select,#pa .fsec .frow.nomod input{background:#eef1f5!important;color:#3a4560;opacity:1;cursor:not-allowed}
+.qlk{margin:16px 0 0;padding:16px;border-radius:12px;background:#eef3ff;border:1px solid #c3cff5}
+.qlk p{margin:0 0 12px;color:#24305e}.qlk .row{align-items:flex-end;gap:12px}.qlk .qf{flex:1 1 200px}#pa .qlk .btn{min-height:48px;border-radius:11px}
 /* --- Photo : prendre / ajouter --- */
 .phb{display:flex;flex-wrap:wrap;gap:8px}
 .phb button,#phdlg .pho{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 15px;border:1.5px solid var(--pr);border-radius:11px;background:#fff;color:var(--pr);font:600 .95rem system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
@@ -1498,9 +1515,9 @@ function recap(d){
     rows.forEach(([l,v])=>{const a=document.createElement("dt"),b=document.createElement("dd");a.textContent=l;b.textContent=v||"";x.append(a,b)});f.appendChild(x)}
   return f}
 const payLbl=d=>!d.pay?"—":d.pay.st==="payé"?"Payé":"À régler à la paroisse";
-function showFiche(d){window.KTFICHE=d;
+function showFiche(d,dup){window.KTFICHE=d;
   $("fl").src=document.querySelector(".brand img").src;
-  $("fyr").textContent=d.annee||ANNEE;$("ft").textContent=d.kind==="anim"?"FICHE D'INSCRIPTION ANIMATEUR(TRICE)":d.statut==="ins"?"FICHE D'INSCRIPTION":"FICHE DE PRÉ-INSCRIPTION";
+  $("fyr").textContent=d.annee||ANNEE;$("ft").textContent=d.kind==="anim"?"FICHE D'INSCRIPTION ANIMATEUR(TRICE)":d.statut==="ins"?"FICHE D'INSCRIPTION":"FICHE DE PRÉ-INSCRIPTION";if(dup===true)$("ft").textContent+=" — DUPLICATA";
   const b=$("fb");b.replaceChildren(recap(d));
   const g=document.createElement("div");
   g.innerHTML='<p style="margin-top:20px">Fait à Abidjan, le <span></span></p><div class="sg"><div class="sg1">Signature du catéchumène / parent</div><div>Le Responsable de la coordination</div></div>';
@@ -2368,23 +2385,29 @@ const isMatQ=q=>/^\d{2}-\S+$/.test(q.trim());
 const qaMode=()=>document.querySelector('input[name="qamode"]:checked').value;
 const QAF=["qan","qap","qadn","qal"];
 function qaClear(){["qa",...QAF].forEach(i=>{$(i).value="";$(i).parentNode.classList.remove("bad")})}
-function qaSetMode(){const m=qaMode()==="mat";qaClear();$("qbmat").hidden=!m;$("qbmat").style.display=m?"":"none";$("qbnom").hidden=m;
+function qaSetMode(){const m=qaMode()==="mat";qaClear();$("qlk").hidden=true;$("qbmat").hidden=!m;$("qbmat").style.display=m?"":"none";$("qbnom").hidden=m;
   curA=null;$("wa").hidden=true;$("alist").hidden=true;$("ea").textContent="";$(m?"qa":"qan").focus()}
 $("asbt").onclick=()=>phMenu("a_");
 $("qback").onclick=()=>{curA=null;$("wa").hidden=true;$("ea").textContent="";$("pa").scrollIntoView({block:"start"});$(qaMode()==="mat"?"qa":"qan").focus({preventScroll:true})};
 ["qa",...QAF].forEach(i=>$(i).addEventListener("input",()=>$(i).parentNode.classList.remove("bad")));
 document.querySelectorAll('input[name="qamode"]').forEach(r=>r.addEventListener("change",qaSetMode));
-// Identité d'un ancien : nom, date et lieu de naissance identiques + au moins un prénom exact (accents, majuscules et ponctuation ignorés ; même règle dans server.js)
+// Identité d'un ancien : nom, date et lieu de naissance identiques + prénoms (même règle dans server.js)
 const idNorm=t=>sansAcc(String(t||"")).replace(/[^A-Z0-9]+/g," ").trim();
 const preToks=t=>sansAcc(String(t||"")).replace(/['’`]/g,"").split(/[^A-Z0-9]+/).filter(x=>x.length>1);
-const idMatch=(d,o)=>{const T=preToks(d.prenom);return !!idNorm(o.nom)&&idNorm(d.nom)===idNorm(o.nom)&&!!o.dn&&String(d.dn||"").slice(0,10)===o.dn&&!!idNorm(o.lieu)&&idNorm(d.lieu)===idNorm(o.lieu)&&preToks(o.pre).some(x=>T.includes(x))};
+// Règle des prénoms : 1 ou 2 prénoms enregistrés -> au moins 1 exact ; 3 et plus -> au moins 2 exacts (accents, majuscules et ordre ignorés, un prénom composé compte pour un)
+const preOk=(base,saisi)=>{const S=new Set(preToks(saisi)),L=[...new Set(String(base||"").split(/\s+/).map(x=>preToks(x).join(" ")).filter(Boolean))],n=L.filter(x=>x.split(" ").every(y=>S.has(y))).length;return n>=(L.length>2?2:1)};
+const idMatch=(d,o)=>{return !!idNorm(o.nom)&&idNorm(d.nom)===idNorm(o.nom)&&!!o.dn&&String(d.dn||"").slice(0,10)===o.dn&&!!idNorm(o.lieu)&&idNorm(d.lieu)===idNorm(o.lieu)&&preOk(d.prenom,o.pre)};
 function personsIn(L){const m=new Map();L.forEach(d=>{const k=d.pid||d.code;if(!m.has(k))m.set(k,[]);m.get(k).push(d)});
   return [...m.values()].map(h=>h.sort((x,y)=>(y.annee||"").localeCompare(x.annee||"")))}
-$("san").onclick=$("sa").onclick=()=>{
+let LKDN="";
+$("qlkb").onclick=()=>{const v=$("qlkd").value;if(!v){$("ea").textContent="Saisissez la date de naissance.";$("qlkd").focus();return}LKDN=v;try{ancFind()}finally{LKDN=""}};
+$("san").onclick=$("sa").onclick=()=>{$("qlkd").value="";ancFind()};
+function ancFind(){$("qlk").hidden=true;
   curA=null;$("wa").hidden=true;$("alist").hidden=true;$("ea").textContent="";
   const parMat=qaMode()==="mat";let P;
   if(parMat){const q=cleanC($("qa").value);if(!q){$("qa").parentNode.classList.add("bad");$("ea").textContent="Saisissez un matricule.";$("qa").focus();return}
-    if(window.KTAPI&&PUBLIC)KTAPI.pubAnciens(q,"",DB);
+    const R=window.KTAPI&&PUBLIC?KTAPI.pubAnciens(q,LKDN,DB):null;
+    if(R&&R.verrou){$("qlkt").textContent="Le matricule "+q+" est déjà pré-inscrit pour "+ANNEE+". Saisissez la date de naissance pour rééditer la fiche ou modifier les informations personnelles.";$("qlk").hidden=false;if(LKDN)$("ea").textContent="Cette date de naissance ne correspond pas au matricule "+q+".";$("qlkd").focus();return}
     const AS=ancSrc(),hit=findIn(AS,q);if(!hit){$("ea").textContent="Aucun ancien avec le matricule « "+q+" » dans l'historique des inscrits.";return}
     P=[AS.filter(d=>d.pid===hit.pid)]}
   else{const miss=[["qan","le nom"],["qap","au moins un prénom"],["qadn","la date de naissance"],["qal","le lieu de naissance"]].filter(([i])=>!$(i).value.trim());
@@ -2397,7 +2420,7 @@ $("san").onclick=$("sa").onclick=()=>{
   // même personne (nom, prénoms, date de naissance) avec plusieurs matricules dans l'historique : on regroupe et on garde la dernière année
   {const M=new Map();P.forEach(h=>{const d=h[0],k=d.dn?sansAcc(d.nom+d.prenom).replace(/[^A-Z]/g,"")+"|"+d.dn:"#"+(d.pid||d.code);M.set(k,(M.get(k)||[]).concat(h))});
    P=[...M.values()].map(h=>h.sort((x,y)=>(y.annee||"").localeCompare(x.annee||""))).filter(h=>visible(h[0]))}
-  if(!P.length){$("ea").textContent="Aucun résultat. Le nom, la date et le lieu de naissance doivent être identiques à ceux de l'inscription précédente, avec au moins un prénom exact.";return}
+  if(!P.length){$("ea").textContent="Aucun résultat. Le nom, la date et le lieu de naissance doivent être identiques à ceux de l'inscription précédente. Pour les prénoms : un seul suffit si la personne en a 1 ou 2 ; il en faut au moins deux si elle en a 3 ou plus.";return}
   if(P.length===1)return ancLoad(P[0]);
   $("acnt").textContent=P.length+" anciens trouvés : choisissez le bon";const tb=$("atb");tb.innerHTML="";
   P.sort((x,y)=>(x[0].nom+x[0].prenom).localeCompare(y[0].nom+y[0].prenom,"fr")).forEach(h=>{const d=h[0],tr=document.createElement("tr");
@@ -2405,13 +2428,36 @@ $("san").onclick=$("sa").onclick=()=>{
     const tdd=document.createElement("td");tdd.style.cssText="font-weight:700;color:"+(DECC[d.decision]||"var(--mut)");tdd.textContent=d.decision||"—";tr.appendChild(tdd);
     const tn=document.createElement("td");tn.textContent=h.length;tr.appendChild(tn);
     const t6=document.createElement("td"),b=document.createElement("button");b.type="button";b.className="btn sec";b.style.padding="5px 10px";b.textContent="Sélectionner";b.onclick=()=>ancLoad(h);t6.appendChild(b);tr.appendChild(t6);tb.appendChild(tr)});
-  $("alist").hidden=false};
+  $("alist").hidden=false}
+// ---------- Ancien déjà pré-inscrit : duplicata de la fiche + informations personnelles modifiables
+const DLOCK=["cat","niv","annee","jour"],DPERSO=F.map(f=>f[0]).filter(k=>!DLOCK.includes(k)); // même liste dans server.js
+let curDup=null,DUP0={};
+function dupMode(on,ro){$("pa").classList.toggle("dupm",!!on);$("pa").classList.toggle("dupro",!!ro);if(!on)curDup=null;
+  F.forEach(([k])=>{const lock=!!on&&(ro||DLOCK.includes(k)),w=$("a_"+k+"_w");if(k!=="annee")$("a_"+k).disabled=lock;w.classList.toggle("nomod",lock);w.querySelectorAll('input[type=radio]').forEach(i=>i.disabled=lock)})}
+function dupOpen(d,ro){curA=null;curDup=d;const ins=d.statut==="ins"||ro;$("ea").textContent="";$("ea2").textContent="";$("wa").hidden=false;$("ca").textContent=d.code||d.mat||"—";
+  const t=$("duptx");t.textContent="";const b=document.createElement("b");b.textContent=d.nom+" "+d.prenom+" est déjà "+(ins?"inscrit(e)":"pré-inscrit(e)")+" pour "+ANNEE+".";t.append(b,ro?"Vous pouvez rééditer la fiche. Elle n'est plus modifiable ici.":"Rééditez la fiche, ou corrigez les informations personnelles ci-dessous. Les informations de catéchèse ne sont pas modifiables.");
+  const a=$("ares");a.innerHTML="";[["Nom et prénoms",d.nom+" "+d.prenom],["Année KT",d.annee||ANNEE],["Statut",ins?"Inscrit(e)":"Pré-inscrit(e)"],["Catégorie",d.cat||"—"],["Niveau",d.niv||"—"],["Jour de cours",d.jour||"—"]].forEach(([l,v])=>{const x=document.createElement("div"),m=document.createElement("small"),g=document.createElement("b");m.textContent=l;g.textContent=v;x.append(m,g);a.appendChild(x)});
+  fill("a_",d);$("a_annee").value=d.annee||ANNEE;$("a_niv").value=d.niv||"";dupMode(true,ro);DUP0=dupVals();$("pa").scrollIntoView({block:"start"})}
+function dupPrint(){if(!curDup)return;const d=curDup;
+  if(!$("pa").classList.contains("dupro")&&dupChanged().length){$("ea2").textContent="Vous avez des modifications non enregistrées : cliquez sur « Enregistrer mes modifications » avant de rééditer la fiche.";$("ea2").scrollIntoView({block:"center"});return}
+  $("ea2").textContent="";log("Duplicata fiche (réédition)",d.code);showFiche(d,true)}
+function dupVals(){const o=collect("a_"),n={};DPERSO.forEach(k=>n[k]=k==="nom"?o[k].toUpperCase():o[k]);n.photo=o.photo;return n}
+function dupChanged(){const n=dupVals();return Object.keys(n).filter(k=>n[k]!==DUP0[k])}
+$("a_dup").onclick=$("a_dup2").onclick=dupPrint;
+$("a_dsave").onclick=async()=>{const d=curDup;if(!d||$("pa").classList.contains("dupro"))return;$("ea2").textContent="";
+  const n=dupVals(),e=valid(n,F.filter(f=>DPERSO.includes(f[0])));if(e){$("ea2").textContent=e;return}
+  if(!dupChanged().length){$("ea2").textContent="Aucune modification à enregistrer.";return}
+  if(!await askV("Modification des informations personnelles de "+d.nom+" "+d.prenom+"."))return;
+  if(window.KTAPI&&PUBLIC){const b=$("a_dsave");b.disabled=true;try{const r=await KTAPI.pubMaj({mat:d.mat||d.pid||d.code,dn:d.dn,d:n});Object.assign(d,r.fiche)}catch(x){$("ea2").textContent="Modification non enregistrée : "+x.message;return}finally{b.disabled=false}}
+  else{const old={nom:d.nom,prenom:d.prenom,dn:d.dn,lieu:d.lieu};Object.assign(d,n);d.modif=new Date().toISOString();idFixRecord(d.pid,n,old);log("Modification des informations personnelles",d.code);save()}
+  dupOpen(d,false);await infoMsg("Modification réussie");showFiche(d,true)};
 function ancLoad(H){
   $("alist").hidden=true;$("ea").textContent="";
   curA=H[0];
   const deja=DB.r.find(d=>d.pid===curA.pid&&(d.annee||"2026-2027")===ANNEE);
-  if(deja){$("ea").textContent=curA.nom+" "+curA.prenom+" est déjà pré-inscrit(e) pour "+ANNEE+" sous le matricule "+deja.code+".";curA=null;return}
-  if(curA.annee===ANNEE){$("ea").textContent=curA.nom+" "+curA.prenom+" est déjà inscrit(e) pour "+ANNEE+" dans l'historique des inscrits (matricule "+(curA.code||curA.mat)+").";curA=null;return}
+  if(deja)return dupOpen(deja,false);
+  if(curA.annee===ANNEE)return dupOpen(curA,true);
+  dupMode(false);
   $("wa").hidden=false;$("ca").textContent=curA.mat||curA.code||"—";
   const red=curA.decision!=="ADMIS(E)",nn=red?+nivNum(curA.niv):Math.min(MAXN(curA.cat),+nivNum(curA.niv)+1),prop=nivLabel(nn);
   const a=$("ares");a.innerHTML="";

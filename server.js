@@ -60,6 +60,14 @@ function jget(d, p) {
 const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
 // Prénoms séparés (sans accents ni apostrophes) : même règle que dans les pages
 const preToks = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/['’`]/g, "").split(/[^A-Z0-9]+/).filter(x => x.length > 1);
+// Règle des prénoms : 1 ou 2 prénoms enregistrés -> au moins 1 exact ; 3 et plus -> au moins 2 exacts (accents, majuscules et ordre ignorés, un prénom composé compte pour un)
+const preOk = (base, saisi) => {
+  const S = new Set(preToks(saisi)), L = [...new Set(String(base || "").split(/\s+/).map(x => preToks(x).join(" ")).filter(Boolean))];
+  return L.filter(x => x.split(" ").every(y => S.has(y))).length >= (L.length > 2 ? 2 : 1);
+};
+// Informations personnelles modifiables par la famille ; tout le reste (catégorie, niveau, année, jour, matricule, paiement, statut…) est protégé
+const PERSO = ["civ", "nom", "prenom", "dn", "lieu", "c1", "c2", "prof", "hab", "sm", "pn", "pp", "po", "pprof", "prel", "pc", "mn", "mp", "mo", "mprof", "mrel", "mc", "kn", "kp", "kc", "kl", "bap", "bnum", "bdate", "blieu", "parr", "parn", "parc"];
+const PERSO_TEL = { c1: "Contact 1", c2: "Contact 2", pc: "Contact père", mc: "Contact mère", kc: "Contact du correspondant", parc: "Contact parrain" };
 const q = n => '"' + n + '"';
 async function upsert(db, t, id, d, insertOnly = false) {
   const names = ["id"], vals = [id];
@@ -193,7 +201,7 @@ route("public", async (req, res) => {
     const p = { cfg: await getParam(pool, "cfg"), cur: cur || null, ktsite: await getParam(pool, "ktsite") };
     return res.type("application/json").send('{"ok":true,"tables":{"compilation":' + list(comp) + ',"annee_catechetique":' + list(years) + '},"params":' + enc(p) + "}");
   }
-  if (a === "anciens") { // matricule exact, ou nom + date + lieu de naissance exacts et au moins un prénom exact
+  if (a === "anciens") { // matricule exact, ou nom + date + lieu de naissance exacts et prénoms (règle preOk)
     const qq = String(b.q || "").trim(), dn = String(b.dn || "").trim(), N = norm(b.nom), L = norm(b.lieu), P = preToks(b.pre);
     const keys = new Set();
     if (qq) {
@@ -201,13 +209,52 @@ route("public", async (req, res) => {
     } else {
       if (!N || !P.length || !L || !/^\d{4}-\d{2}-\d{2}$/.test(dn)) fail("Nom, prénoms, date et lieu de naissance obligatoires");
       for (const t of ["historique_inscription", "inscription"]) (await pool.query(`SELECT matricule,nom,prenoms,lieu_naissance FROM ${t} WHERE date_naissance=$1`, [dn])).rows.forEach(r => {
-        const T = preToks(r.prenoms); if (r.matricule && norm(r.nom) === N && norm(r.lieu_naissance) === L && P.some(x => T.includes(x))) keys.add(r.matricule);
+        if (r.matricule && norm(r.nom) === N && norm(r.lieu_naissance) === L && preOk(r.prenoms, b.pre)) keys.add(r.matricule);
       });
     }
     const K = [...keys].slice(0, 20); if (!K.length) return res.json({ ok: true, hist: [], encours: [] });
     const hist = (await rawRows(pool, "SELECT data FROM historique_inscription WHERE matricule = ANY($1)", [K])).concat(await rawRows(pool, "SELECT data FROM inscription WHERE matricule = ANY($1) AND (annee IS NULL OR annee<>$2)", [K, cur]));
     const enc2 = (await rawRows(pool, "SELECT data FROM inscription WHERE matricule = ANY($1) AND annee=$2", [K, cur])).concat(await rawRows(pool, "SELECT data FROM preinscription WHERE matricule = ANY($1) AND annee=$2", [K, cur]));
+    if (qq && enc2.length) { // déjà pré-inscrit, matricule seul : la date de naissance est demandée avant d'ouvrir la fiche
+      const ok = dn && enc2.concat(hist).some(j => { try { return String(JSON.parse(j).dn || "").slice(0, 10) === dn; } catch (e) { return false; } });
+      if (!ok) { if (dn) await sleep(800); return res.json({ ok: true, verrou: true, hist: [], encours: [] }); }
+    }
     return res.type("application/json").send('{"ok":true,"hist":' + list(hist) + ',"encours":' + list(enc2) + "}");
+  }
+  if (a === "maj") { // ancien déjà pré-inscrit : correction des informations personnelles par la famille (matricule + date de naissance)
+    if (req.method !== "POST") fail("Méthode non autorisée", 405);
+    const mat = String(b.mat || "").trim(), dn = String(b.dn || "").trim(), src = b.d;
+    if (!cur) fail("Aucune année catéchétique ouverte.");
+    if (!mat || !/^\d{4}-\d{2}-\d{2}$/.test(dn) || !src || typeof src !== "object") fail("Requête invalide");
+    const n = {};
+    for (const k of PERSO) if (k in src) n[k] = String(src[k] == null ? "" : src[k]).trim().slice(0, 255);
+    if (n.nom) n.nom = n.nom.toUpperCase();
+    if ("photo" in src) { const p = String(src.photo || ""); if (p && (p.length > 600000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p))) fail("Photo invalide ou trop lourde"); n.photo = p; }
+    for (const [k, l] of [["civ", "Civilité"], ["nom", "Nom"], ["prenom", "Prénoms"], ["dn", "Date de naissance"], ["c1", "Contact 1"]]) if (!n[k]) fail("Champ obligatoire : " + l);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(n.dn)) fail("Date de naissance invalide");
+    for (const k of Object.keys(PERSO_TEL)) if (n[k] && n[k].replace(/\D/g, "").length !== 10) fail("Le contact doit comporter exactement 10 chiffres : " + PERSO_TEL[k]);
+    const fiche = await tx(async db => {
+      let out = null, old = null;
+      for (const t of ["preinscription", "inscription"]) for (const row of (await db.query(`SELECT id,data FROM ${t} WHERE matricule=$1 AND annee=$2 FOR UPDATE`, [mat, cur])).rows) {
+        const d = JSON.parse(row.data); if (String(d.dn || "").slice(0, 10) !== dn) continue;
+        if (!old) old = { nom: d.nom, prenom: d.prenom, dn: d.dn, lieu: d.lieu };
+        Object.assign(d, n); d.modif = new Date().toISOString(); d.modifPar = "SITE INTERNET";
+        await upsert(db, t, row.id, d); out = d;
+      }
+      if (!out) return null;
+      const F4 = ["nom", "prenom", "dn", "lieu"], ch = F4.filter(k => n[k] && norm(n[k]) !== norm(old[k])), quand = new Date();
+      if (ch.length) {
+        const fx = { date: quand.toISOString().slice(0, 10), op: "SITE INTERNET", avant: {} };
+        F4.forEach(k => { fx[k] = String(n[k] || "").toUpperCase(); fx.avant[k] = old[k] || ""; });
+        await upsert(db, "correction_identite", mat, { k: mat, v: fx }); await applyFix(db, mat, fx);
+      }
+      const hid = quand.getTime().toString(36) + Math.random().toString(36).slice(2, 10);
+      await upsert(db, "historique_operation", hid, { _id: hid, t: quand.toLocaleString("fr-FR"), u: "Site internet", a: "Modification des informations personnelles (duplicata)" + (ch.length ? " — identité : " + ch.join(", ") : ""), c: mat });
+      return out;
+    });
+    if (!fiche) { await sleep(800); fail("Fiche introuvable pour ce matricule et cette date de naissance.", 404); }
+    const rep = { modif: fiche.modif }; Object.keys(n).forEach(k => { rep[k] = fiche[k]; });
+    return res.json({ ok: true, fiche: rep });
   }
   if (a === "animateurs") { // contact (8 derniers chiffres) ou code animateur
     const qq = String(b.q || "").trim(), dg = qq.replace(/\D+/g, ""); let codes = [];
