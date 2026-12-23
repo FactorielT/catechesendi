@@ -65,8 +65,9 @@ const preOk = (base, saisi) => {
   const S = new Set(preToks(saisi)), L = [...new Set(String(base || "").split(/\s+/).map(x => preToks(x).join(" ")).filter(Boolean))];
   return L.filter(x => x.split(" ").every(y => S.has(y))).length >= (L.length > 2 ? 2 : 1);
 };
-// Informations personnelles modifiables par la famille ; tout le reste (catégorie, niveau, année, jour, matricule, paiement, statut…) est protégé
-const PERSO = ["civ", "nom", "prenom", "dn", "lieu", "c1", "c2", "prof", "hab", "sm", "pn", "pp", "po", "pprof", "prel", "pc", "mn", "mp", "mo", "mprof", "mrel", "mc", "kn", "kp", "kc", "kl", "bap", "bnum", "bdate", "blieu", "parr", "parn", "parc"];
+// Informations personnelles modifiables par la famille ; ainsi que le jour de cours ; tout le reste (catégorie, niveau, année, matricule, paiement, statut…) est protégé
+const PERSO = ["jour", "civ", "nom", "prenom", "dn", "lieu", "c1", "c2", "prof", "hab", "sm", "pn", "pp", "po", "pprof", "prel", "pc", "mn", "mp", "mo", "mprof", "mrel", "mc", "kn", "kp", "kc", "kl", "bap", "bnum", "bdate", "blieu", "parr", "parn", "parc"];
+const JOURS = ["Mercredi 15H", "Mercredi 19H", "Samedi 10H", "Samedi 15H", "Samedi 17H", "Dimanche 8H", "Dimanche 9H"]; // même liste que dans les pages
 const PERSO_TEL = { c1: "Contact 1", c2: "Contact 2", pc: "Contact père", mc: "Contact mère", kc: "Contact du correspondant", parc: "Contact parrain" };
 const q = n => '"' + n + '"';
 async function upsert(db, t, id, d, insertOnly = false) {
@@ -205,10 +206,10 @@ route("public", async (req, res) => {
     const qq = String(b.q || "").trim(), dn = String(b.dn || "").trim(), N = norm(b.nom), L = norm(b.lieu), P = preToks(b.pre);
     const keys = new Set();
     if (qq) {
-      for (const t of ["historique_inscription", "inscription"]) (await pool.query(`SELECT DISTINCT matricule FROM ${t} WHERE matricule=$1 OR code=$1 LIMIT 20`, [qq])).rows.forEach(r => r.matricule && keys.add(r.matricule));
+      for (const t of ["historique_inscription", "inscription", "preinscription"]) (await pool.query(`SELECT DISTINCT matricule FROM ${t} WHERE matricule=$1 OR code=$1 LIMIT 20`, [qq])).rows.forEach(r => r.matricule && keys.add(r.matricule));
     } else {
       if (!N || !P.length || !L || !/^\d{4}-\d{2}-\d{2}$/.test(dn)) fail("Nom, prénoms, date et lieu de naissance obligatoires");
-      for (const t of ["historique_inscription", "inscription"]) (await pool.query(`SELECT matricule,nom,prenoms,lieu_naissance FROM ${t} WHERE date_naissance=$1`, [dn])).rows.forEach(r => {
+      for (const t of ["historique_inscription", "inscription", "preinscription"]) (await pool.query(`SELECT matricule,nom,prenoms,lieu_naissance FROM ${t} WHERE date_naissance=$1`, [dn])).rows.forEach(r => {
         if (r.matricule && norm(r.nom) === N && norm(r.lieu_naissance) === L && preOk(r.prenoms, b.pre)) keys.add(r.matricule);
       });
     }
@@ -220,6 +221,21 @@ route("public", async (req, res) => {
       if (!ok) { if (dn) await sleep(800); return res.json({ ok: true, verrou: true, hist: [], encours: [] }); }
     }
     return res.type("application/json").send('{"ok":true,"hist":' + list(hist) + ',"encours":' + list(enc2) + "}");
+  }
+  if (a === "verif") { // vérification de l'inscription de l'année en cours (date de naissance toujours exigée)
+    const mat = String(b.mat || "").trim().toUpperCase(), dn = String(b.dn || "").trim(), N = norm(b.nom), L = norm(b.lieu);
+    if (!cur) fail("Aucune année catéchétique ouverte.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dn) || (!mat && (!N || !L || !preToks(b.pre).length))) fail("Matricule et date de naissance, ou nom, prénoms, date et lieu de naissance obligatoires");
+    const vus = new Map();
+    for (const t of ["inscription", "historique_inscription", "preinscription"]) for (const r of (await pool.query(`SELECT matricule,code,nom,prenoms,lieu_naissance,data FROM ${t} WHERE annee=$1 AND date_naissance=$2`, [cur, dn])).rows) {
+      if (mat ? (r.matricule !== mat && r.code !== mat) : !(norm(r.nom) === N && norm(r.lieu_naissance) === L && preOk(r.prenoms, b.pre))) continue;
+      const k = r.matricule || r.code; if (vus.has(k)) continue;
+      let d; try { d = JSON.parse(r.data); } catch (e) { continue; }
+      if (t === "preinscription") { const p = { statut: "pre" }; for (const c of ["nom", "prenom", "mat", "pid", "code", "annee", "cat", "niv", "jour"]) p[c] = d[c]; d = p; } else d.statut = "ins";
+      vus.set(k, d);
+    }
+    if (!vus.size) await sleep(800);
+    return res.json({ ok: true, res: [...vus.values()].slice(0, 5) });
   }
   if (a === "maj") { // ancien déjà pré-inscrit : correction des informations personnelles par la famille (matricule + date de naissance)
     if (req.method !== "POST") fail("Méthode non autorisée", 405);
@@ -238,6 +254,7 @@ route("public", async (req, res) => {
       for (const t of ["preinscription", "inscription"]) for (const row of (await db.query(`SELECT id,data FROM ${t} WHERE matricule=$1 AND annee=$2 FOR UPDATE`, [mat, cur])).rows) {
         const d = JSON.parse(row.data); if (String(d.dn || "").slice(0, 10) !== dn) continue;
         if (!old) old = { nom: d.nom, prenom: d.prenom, dn: d.dn, lieu: d.lieu };
+        if (n.jour && !JOURS.includes(n.jour) && n.jour !== d.jour) fail("Jour de cours inconnu");
         Object.assign(d, n); d.modif = new Date().toISOString(); d.modifPar = "SITE INTERNET";
         await upsert(db, t, row.id, d); out = d;
       }

@@ -124,6 +124,8 @@
       return DB;
     },
     save: function (DB) { DBREF = DB; if (timer) clearTimeout(timer); timer = setTimeout(flush, 300); return true; },
+    // vrai quand toutes les modifications sont arrivées dans la base ; faux en cas d'échec ou de délai dépassé
+    waitSaved: function (ms) { var fin = Date.now() + (ms || 20000); return new Promise(function (ok) { (function tour() { if (!timer && !busy && !again) return ok(!failed); if (Date.now() > fin) return ok(false); setTimeout(tour, 80); })(); }); },
     alloc: function (kind, o) { var r = xhr("POST", "alloc.php", Object.assign({ kind: kind }, o || {})); if (!r.ok) throw new Error(r.error); return r.code; },
     // ---- recherches publiques (ne renvoient que les fiches correspondant exactement à la recherche)
     pubAnciens: function (q, dn, DB, o) { // matricule, ou o = {nom, pre, dn, lieu}
@@ -137,6 +139,8 @@
     },
     // fiche déjà pré-inscrite : mise à jour des informations personnelles seulement (contrôlée par le serveur)
     pubMaj: function (o) { return post("public.php?action=maj", o); },
+    // vérification de l'inscription de l'année en cours : {mat, dn} ou {nom, pre, dn, lieu}
+    pubVerif: function (o) { return xhr("POST", "public.php?action=verif", o); },
     pubAnimateurs: function (q, DB) {
       var r = xhr("POST", "public.php?action=animateurs", { q: q }); if (!r.ok) return;
       var mine = (DB.anim || []).filter(function (d) { return !SNAP.has("animateur|" + d._id); });

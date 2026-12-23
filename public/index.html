@@ -122,6 +122,7 @@ Menu
 <div id="menu-cat" class="dropdown" style="position: absolute; top: 56px; left: 0; z-index: 20; width: 320px; background: #FFFFFF; border: 1px solid #DDE3EE; border-radius: 0 0 10px 10px; box-shadow: 0 16px 40px rgba(0,0,0,0.25); padding: 8px; display: flex; flex-direction: column">
 <a href="preinscription.html" style="padding: 11px 14px; border-radius: 6px; text-decoration: none; color: #1D3E8F; font-weight: 700; font-size: 15px">Pré-inscription de nouveau (elle)</a>
 <a href="preinscription-ancien.html" style="padding: 11px 14px; border-radius: 6px; text-decoration: none; color: #1D3E8F; font-weight: 700; font-size: 15px">Pré-inscription des anciens</a>
+<a href="verification-inscription.html" class="kt-verif" style="padding: 11px 14px; border-radius: 6px; text-decoration: none; color: #1D3E8F; font-weight: 700; font-size: 15px">Vérification de mon inscription, année 2026-2027</a>
 </div>
 </div>
 <div class="has-dd" style="position: relative">
@@ -320,7 +321,8 @@ Menu
 <p style="margin: 0; color: #4A5568">Pour les enfants, les jeunes et les adultes qui suivent la catéchèse.</p>
 <div style="display: flex; flex-direction: column">
 <a href="preinscription.html" style="padding: 10px 0; border-bottom: 1px solid #EEF1F7; text-decoration: none; font-weight: 700">Pré-inscription de nouveau (elle)</a>
-<a href="preinscription-ancien.html" style="padding: 10px 0; border-bottom: 1px solid #EEF1F7; text-decoration: none; font-weight: 700; border-bottom: 0">Pré-inscription des anciens</a>
+<a href="preinscription-ancien.html" style="padding: 10px 0; border-bottom: 1px solid #EEF1F7; text-decoration: none; font-weight: 700">Pré-inscription des anciens</a>
+<a href="verification-inscription.html" class="kt-verif" style="padding: 10px 0; text-decoration: none; font-weight: 700">Vérification de mon inscription, année 2026-2027</a>
 </div>
 </div>
 <div style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EE; border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
@@ -521,4 +523,5 @@ if(K.bureau){var refi=q("#bureau img.person-img");qa("#bureau .person-img").forE
 })();
 </script>
 <style>.nav-res{color:#FFE600!important;font-weight:900!important;animation:navblink 2.6s ease-in-out infinite}@keyframes navblink{0%,100%{opacity:1}50%{opacity:.2}}input[type=text],input:not([type]),input[type=tel]{text-transform:uppercase}input::placeholder{text-transform:none}</style><script>(function(){try{var D=window.KT_PUBCFG||{},y=D.cur||"",c=(D.comp||{})[y]||{};if(Object.keys(c).some(function(k){return c[k]&&c[k].n})){var nl=document.getElementById("nav-links");if(nl){var a=[].slice.call(nl.querySelectorAll("a")).filter(function(x){return x.textContent.trim()==="Contact"})[0];var r=document.createElement("a");r.href="resultat.html";r.className="nav-res";r.textContent="Résultat";if(a){r.setAttribute("style",a.getAttribute("style")||"");a.parentNode.insertBefore(r,a.nextSibling)}else nl.appendChild(r)}}}catch(e){}document.addEventListener("input",function(e){var el=e.target;if(!el||el.tagName!=="INPUT")return;var ty=(el.type||"text").toLowerCase();if(["text","search","tel"].indexOf(ty)<0||/mail|password/i.test(el.id||""))return;var u=el.value.toUpperCase();if(u!==el.value){var s=el.selectionStart,f=el.selectionEnd;el.value=u;try{el.setSelectionRange(s,f)}catch(x){}}},true)})();</script></body>
+<script>(function(){var y=(window.KT_PUBCFG||{}).cur;if(y)document.querySelectorAll(".kt-verif").forEach(function(a){a.textContent="Vérification de mon inscription, année "+y})})();</script>
 </html>

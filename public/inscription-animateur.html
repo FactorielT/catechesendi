@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="light" style="color-scheme:light">
 <head>
 <script>window.KT_HOSTED=true</script>
-<script src="assets/kt-api.js?v=4"></script>
+<script src="assets/kt-api.js?v=6"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Catéchèse NDI</title>
@@ -201,7 +201,14 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
 #fi.ro .fsec{opacity:.85}#fi.ro input,#fi.ro select{background:#F3F8F9!important;color:var(--tx)}
 #cfm{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:20}
 #cfm .card{max-width:440px;width:100%;margin:0;text-align:center;padding:26px 22px}#cfm h2{font-size:1.2rem;margin:6px 0 8px;color:var(--tx)}#cfmd{color:var(--mut);margin:0 0 16px}
-#cfmi{font-size:2.2rem;line-height:1}#cfm .btn{min-width:120px;min-height:46px}
+#cfm .btn{min-width:120px;min-height:46px}
+#cfm{z-index:60}#cfm .card{border-radius:18px;position:relative;overflow:hidden;padding:28px 24px 26px}
+#cfmi{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:#e8ecff;color:var(--pr);font:800 1.9rem/1 system-ui,-apple-system,"Segoe UI",sans-serif}
+#cfm[data-k=ok] #cfmi{background:var(--ok);color:#fff}#cfm[data-k=del] #cfmi{background:#fdeeec;color:#a93226}#cfm[data-k=no] #cfmi{background:#eceff4;color:#4a5570}
+#cfm[data-k=wait] #cfmi{background:none;border:5px solid #d9e0f5;border-top-color:var(--pr);color:transparent;animation:cfmr 1s linear infinite}@keyframes cfmr{to{transform:rotate(360deg)}}
+#cfm[data-k=ok] #cfmt{color:var(--ok)}#cfm .btn{font-weight:800;letter-spacing:.03em;border-radius:11px}#cfm[data-k=del] .btn:not(.sec){background:#a93226}
+#cfmp{height:8px;margin:18px 0 0;border-radius:99px;background:#e3e8f0;overflow:hidden}#cfmp i{display:block;height:100%;width:100%;border-radius:99px;background:var(--ok);transform-origin:left;animation:cfmb 2s linear forwards}#cfm[data-k=no] #cfmp i{background:#7b8494}
+@keyframes cfmb{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 #plist{display:none}
 @media print{body.plist>#plist{display:block!important}body.plist>#fiche{display:none!important}#plist table{width:100%;border-collapse:collapse;font:11px Arial,sans-serif}#plist th,#plist td{border:1px solid #999;padding:3px 5px;text-align:left}#plist th{background:#eee}#plist h2{margin:0 0 4px;font:700 16px Arial}#plist p{margin:0 0 8px;font:12px Arial}}
 .lfil{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}.lfil select,.lfil input{width:auto;background:#fff}
@@ -224,7 +231,7 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
 @media(max-width:560px){.sab{grid-template-columns:1fr}}
 :root{color-scheme:light}
 </style>
-<script>window.KT_SITE={vue:"anim_n",links:{home:"index.html",preN:"preinscription.html",preA:"preinscription-ancien.html",anN:"inscription-animateur.html",anR:"reinscription-animateur.html",con:"connexion.html",res:"resultat.html"}};</script>
+<script>window.KT_SITE={vue:"anim_n",links:{home:"index.html",preN:"preinscription.html",preA:"preinscription-ancien.html",anN:"inscription-animateur.html",anR:"reinscription-animateur.html",con:"connexion.html",ver:"verification-inscription.html",res:"resultat.html"}};</script>
 </head>
 <body>
 <div class="page">
@@ -1098,7 +1105,7 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
 #pa .dupbtn:hover{background:#00009a}
 #pa.dupm:has(#wa:not([hidden])) .qsteps,#pa.dupm:has(#wa:not([hidden])) .qlead,#pa.dupm #payA,#pa.dupm #va,#pa:not(.dupm) .dupact{display:none}
 #pa.dupm:has(#wa:not([hidden])) .ptitle{margin-bottom:18px}
-#pa.dupm .code::before{content:"Déjà enregistré(e) · matricule"}
+#pa.dupm .code::before{content:"Déjà pré-inscrit(e) · matricule"}
 .dupact{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
 #pa .dupact .btn{flex:1 1 280px;max-width:380px;min-height:52px;margin:0;border-radius:12px;font-weight:700;font-size:1rem}
 #pa.dupro #asbt,#pa.dupro .phb,#pa.dupro .phn,#pa.dupro #a_dsave{display:none}
@@ -1106,6 +1113,12 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
 #pa .fsec .frow.nomod select,#pa .fsec .frow.nomod input{background:#eef1f5!important;color:#3a4560;opacity:1;cursor:not-allowed}
 .qlk{margin:16px 0 0;padding:16px;border-radius:12px;background:#eef3ff;border:1px solid #c3cff5}
 .qlk p{margin:0 0 12px;color:#24305e}.qlk .row{align-items:flex-end;gap:12px}.qlk .qf{flex:1 1 200px}#pa .qlk .btn{min-height:48px;border-radius:11px}
+/* --- Vérification de mon inscription --- */
+#pa.verm .qsteps,#pa.verm #fa,#pa.verm #payA,#pa.verm #va,#pa.verm #ea2,#pa.verm #asbt,#pa.verm .qtip p+p{display:none}
+#pa.verm .dupbox{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin:0 0 16px;padding:18px 20px;border-radius:16px;background:#e9f7ef;border:1px solid #b5dfc6}
+#pa.verm .dupbox p b{color:#17633d}#pa.verm.att .dupbox{background:#fff6e2;border-color:#efd49a}#pa.verm.att .dupbox p b{color:#7a4b00}
+#pa.verm .code{background:#17633d}#pa.verm .code::before{content:"Inscription validée · matricule"}#pa.verm.att .code{background:#8a5600}#pa.verm.att .code::before{content:"Inscription en attente · matricule"}
+.dupbox a{color:var(--pr);font-weight:700}
 /* --- Photo : prendre / ajouter --- */
 .phb{display:flex;flex-wrap:wrap;gap:8px}
 .phb button,#phdlg .pho{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 15px;border:1.5px solid var(--pr);border-radius:11px;background:#fff;color:var(--pr);font:600 .95rem system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
@@ -1335,7 +1348,7 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
 </main>
 </div>
 
-<div id="cfm" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="cfmt"><div id="cfmi" aria-hidden="true"></div><h2 id="cfmt"></h2><p id="cfmd"></p><div class="row" id="cfmb" style="justify-content:center"></div></div></div>
+<div id="cfm" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="cfmt"><div id="cfmi" aria-hidden="true"></div><h2 id="cfmt" aria-live="assertive"></h2><p id="cfmd"></p><div class="row" id="cfmb" style="justify-content:center"></div><div id="cfmp" aria-hidden="true" hidden></div></div></div>
 <div id="plist" hidden></div>
 <div id="pwdlg" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="pwt"><h2 id="pwt" class="ptitle" style="margin-bottom:12px">CHANGER MON MOT DE PASSE</h2>
 <label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password">
@@ -1376,12 +1389,12 @@ const GROUPS=["SuperAdmin","Admin","Responsable Catégorie","Responsable Niveau"
 // Actions réservées au SuperAdmin : utilisateurs, importation, ouverture/fermeture d'année, numérotation, archivage (et données de test)
 const DENY_ADM=["users","imp","year","mat","arch","mod","test","siteadm"];
 const ACCESS={SuperAdmin:null,Admin:{deny:DENY_ADM},"Responsable Catégorie":{deny:DENY_ADM},"Responsable Niveau":{deny:[...DENY_ADM,"attr"]},
-  "Opérateur(trice)":["home","pre_n","pre_a","ins","lpre","lins","hins","anim_n","anim_r","anim_l","fc_n","fc_l"],"Site internet":["pre_n","pre_a","anim_n","anim_r","res"]};
+  "Opérateur(trice)":["home","pre_n","pre_a","ins","lpre","lins","hins","anim_n","anim_r","anim_l","fc_n","fc_l"],"Site internet":["pre_n","pre_a","anim_n","anim_r","ver","res"]};
 // Fenêtres publiques appelées depuis le site internet : ?vue=pre_n ou ?vue=pre_a
 // Mode « page du site » : window.KT_SITE={vue,links} défini par la page du site internet
-const SITE=(window.KT_SITE&&["pre_n","pre_a","anim_n","anim_r","res"].includes(window.KT_SITE.vue))?window.KT_SITE:null;
-const VUE=SITE?SITE.vue:(()=>{let v="";try{v=new URLSearchParams(location.search).get("vue")||((location.hash.match(/vue=(\w+)/)||[])[1])||""}catch(e){}return ["pre_n","pre_a","anim_n","anim_r","res"].includes(v)?v:""})();
-const PUBLIC=!!VUE;
+const SITE=(window.KT_SITE&&["pre_n","pre_a","anim_n","anim_r","ver","res"].includes(window.KT_SITE.vue))?window.KT_SITE:null;
+const VUE=SITE?SITE.vue:(()=>{let v="";try{v=new URLSearchParams(location.search).get("vue")||((location.hash.match(/vue=(\w+)/)||[])[1])||""}catch(e){}return ["pre_n","pre_a","anim_n","anim_r","ver","res"].includes(v)?v:""})();
+const PUBLIC=!!VUE,VER=VUE==="ver";
 const can=v=>{const a=ACCESS[$("role").value];if(a===undefined)return false;if(!a)return true;if(Array.isArray(a))return a.some(x=>v===x||(x.startsWith("ph:")&&v.startsWith(x)));return !a.deny.includes(v)};
 // Périmètre des responsables : ne voient que leur catégorie (et leur niveau)
 let SC={cat:"",niv:""},CURU=null;
@@ -1424,12 +1437,28 @@ const FA=[["civ","Civilité","s","M.;Mme;Mlle","i",1],["nom","Nom","t","","i",1]
  ["prof","Profession","p","","e"],["jour","Jour de cours","s",F.find(f=>f[0]==="jour")[3],"e"],["exp","Nombre d'années déjà enseigné","t","","e"],
  ["bnum","N° baptême","t","","s"],["bdate","Date baptême","d","","s"],["blieu","Lieu baptême","t","","s"],["cdate","Date confirmation","d","","s"],["clieu","Lieu confirmation","t","","s"],
  ["sm","Situation matrimoniale","s","Célibataire;Union de fait (Concubinage);Mariage traditionnel;Mariage civil;Mariage traditionnel et civil;Mariage traditionnel, civil et religieux;Divorcé(e);Veuf(ve);Religieux(se)","s"],["mnum","N° mariage","t","","s",0,MAR],["mdate","Date mariage","d","","s",0,MAR],["mlieu","Lieu mariage","t","","s",0,MAR],["conj","Nom conjoint(e)","t","","s",0,MAR]];
-// Confirmation « Voulez-vous valider cette action ? » et messages d'information
-function cfmShow(icon,title,detail,btns){return new Promise(res=>{const m=$("cfm"),b=$("cfmb");$("cfmi").textContent=icon;$("cfmt").textContent=title;$("cfmd").textContent=detail||"";$("cfmd").hidden=!detail;b.innerHTML="";
-  btns.forEach(([t,c,v],k)=>{const x=document.createElement("button");x.type="button";x.className="btn"+(c?" "+c:"");x.textContent=t;x.onclick=()=>{m.hidden=true;document.removeEventListener("keydown",esc);res(v)};b.appendChild(x);if(!k)setTimeout(()=>x.focus(),30)});
-  const esc=e=>{if(e.key==="Escape"){m.hidden=true;document.removeEventListener("keydown",esc);res(btns[btns.length-1][2])}};document.addEventListener("keydown",esc);m.hidden=false})}
-function infoMsg(t,ok=true){return cfmShow(ok?"✔️":"ℹ️",t,"",[["OK","",true]])}
-async function askV(detail){const v=await cfmShow("❓","Voulez-vous valider cette action ?",detail,[["Oui, valider","",true],["Non","sec",false]]);if(!v)await infoMsg("Action annulée",false);return v}
+// Avant tout enregistrement, modification ou suppression : question OUI / NON, puis message de 2 secondes avec une barre qui se vide
+let CFMFOC=null;
+function cfmOpen(k,icon,title,detail){const m=$("cfm");if(m.hidden)CFMFOC=document.activeElement;m.dataset.k=k;m.onclick=null;$("cfmi").textContent=icon;$("cfmt").textContent=title;$("cfmd").textContent=detail||"";$("cfmd").hidden=!detail;$("cfmb").innerHTML="";$("cfmb").hidden=true;$("cfmp").hidden=true;m.hidden=false;return m}
+function cfmEnd(){$("cfm").hidden=true;$("cfm").onclick=null;const f=CFMFOC;CFMFOC=null;if(f&&f.isConnected&&f.focus)f.focus({preventScroll:true})}
+function cfmShow(icon,title,detail,btns,k){return new Promise(res=>{const m=cfmOpen(k||"q",icon,title,detail),b=$("cfmb");b.hidden=false;
+  const fin=v=>{document.removeEventListener("keydown",esc,true);cfmEnd();res(v)};
+  btns.forEach(([t,c,v],i)=>{const x=document.createElement("button");x.type="button";x.className="btn"+(c?" "+c:"");x.textContent=t;x.onclick=()=>fin(v);b.appendChild(x);if(!i)setTimeout(()=>x.focus(),30)});
+  const esc=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();fin(btns[btns.length-1][2])}};document.addEventListener("keydown",esc,true)})}
+function cfmAuto(k,icon,title,detail){return new Promise(res=>{const m=cfmOpen(k,icon,title,detail),p=$("cfmp");p.innerHTML="<i></i>";const barre=p.firstChild;p.hidden=false;
+  const fin=()=>{clearTimeout(t);document.removeEventListener("keydown",esc,true);cfmEnd();res(true)},t=setTimeout(fin,2000);
+  const esc=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();fin()}};document.addEventListener("keydown",esc,true);setTimeout(()=>{if(p.firstChild===barre&&!m.hidden)m.onclick=fin},150)})}
+// Succès annoncé seulement quand la base a vraiment reçu les données
+async function infoMsg(t,ok=true){if(!ok)return cfmShow("i",t,"",[["OK","",true]]);
+  if(window.KTAPI&&KTAPI.waitSaved){const w=setTimeout(()=>cfmOpen("wait","","Enregistrement en cours…",""),400);const r=await KTAPI.waitSaved(20000);clearTimeout(w);
+    if(!r)return cfmShow("!","Pas encore enregistré","La base ne répond pas pour le moment. Un nouvel essai est fait automatiquement : gardez cette page ouverte jusqu'au message « ✔ Enregistré » en bas à gauche.",[["OK","",true]],"del")}
+  const sup=/^Suppression/.test(t),titre=sup?"Supprimé avec succès":"Enregistré avec succès";
+  return t.includes(" : ")?cfmShow("✓",titre,t,[["OK","",true]],"ok"):cfmAuto("ok","✓",titre,"")}
+async function askV(detail,quoi){const sup=/^(Suppression|Supprimer|Effacement|Rétablir)/.test(detail);
+  const v=await cfmShow("?",quoi||(sup?"Voulez-vous supprimer ?":"Voulez-vous enregistrer ?"),detail,[["OUI","",true],["NON","sec",false]],sup?"del":"q");
+  if(!v&&!quoi)await cfmAuto("no","✕",sup?"Suppression annulée":"Enregistrement annulé","Aucune donnée n'a été modifiée.");return v}
+// Attestations : nom du signataire ou motif modifié -> même question avant d'enregistrer
+async function attChg(id,old,fn){if($(id).value.trim()===old)return;if(!await askV("Modification de « "+($(id).labels&&$(id).labels[0]?$(id).labels[0].textContent:id)+" » : « "+(old||"vide")+" » devient « "+($(id).value.trim()||"vide")+" ».")){$(id).value=old;return}fn();await infoMsg("Modification réussie")}
 const fmt=n=>Number(n).toLocaleString("fr-FR")+" FCFA";
 const log=(a,c)=>{DB.h.unshift({t:new Date().toLocaleString("fr-FR"),u:$("role").value,a,c});save()};
 
@@ -1569,7 +1598,7 @@ function fcRender(){
   const tb=$("fctb");tb.innerHTML="";
   rows.forEach(d=>{const tr=document.createElement("tr");FCCOLS.forEach(c=>{const td=document.createElement("td");td.textContent=c[2]?fcDt(c[1](d)):c[1](d);tr.appendChild(td)});
     const ta=document.createElement("td"),bm=document.createElement("button");bm.className="btn sec";bm.textContent="Modifier";bm.onclick=()=>{go("fc_n");fcFillForm(d)};ta.appendChild(bm);
-    if(["SuperAdmin","Admin"].includes($("role").value)){const bd=document.createElement("button");bd.className="btn sec";bd.textContent="Supprimer";bd.style.color="#c0392b";bd.style.borderColor="#c0392b";bd.onclick=async()=>{if(!await askV("Suppression de l'inscription à la formation continue de "+d.nom+" "+d.prenom+"."))return;DB.fc=DB.fc.filter(x=>x!==d);log("Formation continue : suppression ("+d.nom+" "+d.prenom+")","");save();fcRender()};ta.appendChild(bd)}
+    if(["SuperAdmin","Admin"].includes($("role").value)){const bd=document.createElement("button");bd.className="btn sec";bd.textContent="Supprimer";bd.style.color="#c0392b";bd.style.borderColor="#c0392b";bd.onclick=async()=>{if(!await askV("Suppression de l'inscription à la formation continue de "+d.nom+" "+d.prenom+"."))return;DB.fc=DB.fc.filter(x=>x!==d);log("Formation continue : suppression ("+d.nom+" "+d.prenom+")","");save();fcRender();await infoMsg("Suppression réussie")};ta.appendChild(bd)}
     tr.appendChild(ta);tb.appendChild(tr)});
   if(!rows.length)for(let k=0;k<6;k++){const tr=document.createElement("tr");for(let j=0;j<=FCCOLS.length;j++){const td=document.createElement("td");td.innerHTML="&nbsp;";tr.appendChild(td)}tb.appendChild(tr)}}
 $("fcfy").onchange=fcRender;$("fcfs").onchange=fcRender;$("fcfq").oninput=fcRender;
@@ -1611,7 +1640,7 @@ function buMembers(){const y=$("bu_annee").value,g=$("bu_grid");g.innerHTML="";
     const av=document.createElement("div");av.className="av";if(d.photo)av.style.backgroundImage="url("+d.photo+")";else av.textContent=buIni(d.nom);
     const tx=document.createElement("div"),b=document.createElement("b"),s1=document.createElement("small"),s2=document.createElement("small");b.textContent=d.nom;s1.textContent=d.fonction+(BUSEL?"":" · "+d.bureau.replace("COORDINATION ","Coord. "));s2.textContent="📞 "+d.c1;tx.append(b,s1,s2);
     const act=document.createElement("div");act.className="act";const be=document.createElement("button");be.textContent="Modifier";be.onclick=()=>buEdit(d);act.appendChild(be);
-    if(["SuperAdmin","Admin"].includes($("role").value)){const bd=document.createElement("button");bd.className="del";bd.textContent="Supprimer";bd.onclick=async()=>{if(!await askV("Suppression du membre "+d.nom+" ("+d.bureau+", "+d.annee+")."))return;DB.bur=DB.bur.filter(x=>x!==d);log("Bureau KT : suppression ("+d.nom+")","");save();buMembers()};act.appendChild(bd)}
+    if(["SuperAdmin","Admin"].includes($("role").value)){const bd=document.createElement("button");bd.className="del";bd.textContent="Supprimer";bd.onclick=async()=>{if(!await askV("Suppression du membre "+d.nom+" ("+d.bureau+", "+d.annee+")."))return;DB.bur=DB.bur.filter(x=>x!==d);log("Bureau KT : suppression ("+d.nom+")","");save();buMembers();await infoMsg("Suppression réussie")};act.appendChild(bd)}
     m.append(av,tx,act);g.appendChild(m)})}
 function buReset(){BUEDIT=null;BUPH="";["bu_nom","bu_c1","bu_fn"].forEach(k=>$(k).value="");$("bu_err").textContent="";$("bu_cancel").hidden=true;$("bu_save").textContent="ENREGISTRER";buPreview()}
 function buInit(){const s=$("bu_annee"),c=s.value;s.innerHTML="";buYears().forEach(y=>{const o=document.createElement("option");o.textContent=y;s.appendChild(o)});s.value=[...s.options].some(o=>o.value===c)?c:ANNEE;buReset();buChips();buMembers()}
@@ -1711,9 +1740,9 @@ function attShow(k,L){ATTCUR={k,L,mk:attDoc};const d=L[L.length-1],ok=attOk(L),P
   const b2=document.createElement("button");b2.type="button";b2.className="abtn sec";b2.textContent="🖨 Imprimer / PDF";b2.hidden=true;ac.append(b1,b2);P.appendChild(ac);
   const pv=document.createElement("div");pv.className="aprev";pv.hidden=true;P.appendChild(pv);
   const sync=()=>{DB.cfg.att.pres=$("att_pres").value.trim();DB.cfg.att.cure=$("att_cure").value.trim();save();if(!pv.hidden){pv.replaceChildren(attDoc(ATTCUR))}};
-  $("att_pres").onchange=sync;$("att_cure").onchange=sync;$("att_motif").onchange=()=>{if(ATTCUR&&ATTCUR.a){ATTCUR.a.motif=$("att_motif").value.trim();save()}sync()};
-  b1.onclick=()=>{let a=DB.att.find(x=>x.pid===k);if(!a){const y=new Date().getFullYear(),n=DB.att.filter(x=>String(x.num).includes("-"+y+"-")).length+1;a={pid:k,num:"ATT-"+y+"-"+String(n).padStart(4,"0"),date:new Date().toISOString().slice(0,10),op:opName()};DB.att.push(a);log("Attestation de sortie "+a.num+" éditée",k);save()}else log("Réédition de l'attestation de sortie "+a.num,k);
-    a.motif=$("att_motif").value.trim();save();ATTCUR.a=a;pv.replaceChildren(attDoc(ATTCUR));pv.hidden=false;b2.hidden=false;b1.textContent="🔄 Actualiser l'aperçu";pv.scrollIntoView({behavior:"smooth",block:"start"})};
+  ["att_pres","att_cure"].forEach(i=>$(i).onchange=()=>attChg(i,DB.cfg.att[i.slice(4)]||"",sync));$("att_motif").onchange=()=>{if(ATTCUR&&ATTCUR.a)attChg("att_motif",ATTCUR.a.motif||"",()=>{ATTCUR.a.motif=$("att_motif").value.trim();sync()})};
+  b1.onclick=async()=>{let a=DB.att.find(x=>x.pid===k);const neuve=!a;if(neuve&&!await askV("Création de l'attestation de sortie : un numéro officiel lui sera attribué."))return;if(!a){const y=new Date().getFullYear(),n=DB.att.filter(x=>String(x.num).includes("-"+y+"-")).length+1;a={pid:k,num:"ATT-"+y+"-"+String(n).padStart(4,"0"),date:new Date().toISOString().slice(0,10),op:opName()};DB.att.push(a);log("Attestation de sortie "+a.num+" éditée",k);save()}else log("Réédition de l'attestation de sortie "+a.num,k);
+    a.motif=$("att_motif").value.trim();save();ATTCUR.a=a;pv.replaceChildren(attDoc(ATTCUR));pv.hidden=false;b2.hidden=false;b1.textContent="🔄 Actualiser l'aperçu";if(neuve)await infoMsg("Enregistrement réussi");pv.scrollIntoView({behavior:"smooth",block:"start"})};
   b2.onclick=()=>attPrint();
   P.scrollIntoView({behavior:"smooth",block:"start"})}
 function attDoc(C){const L=C.L,d=L[L.length-1],ID={};["civ","nom","prenom","dn","lieu"].forEach(k=>{for(let j=L.length-1;j>=0;j--)if(L[j][k]){ID[k]=L[j][k];break}});const a=C.a||{num:"",date:""},f=L[0],el=document.createElement("div");el.className="attdoc";
@@ -1774,9 +1803,9 @@ function attaShow(k,L){const d=L[L.length-1],I=ataInfo(L),P=$("att_pan");ATTCUR=
   const b2=document.createElement("button");b2.type="button";b2.className="abtn sec";b2.textContent="🖨 Imprimer / PDF";b2.hidden=true;ac.append(b1,b2);P.appendChild(ac);
   const pv=document.createElement("div");pv.className="aprev";pv.hidden=true;P.appendChild(pv);
   const sync=()=>{DB.cfg.att.pres=$("att_pres").value.trim();DB.cfg.att.cure=$("att_cure").value.trim();save();if(!pv.hidden)pv.replaceChildren(attaDoc(ATTCUR))};
-  $("att_pres").onchange=sync;$("att_cure").onchange=sync;$("att_motif").onchange=()=>{if(ATTCUR.a){ATTCUR.a.motif=$("att_motif").value.trim();save()}sync()};
-  b1.onclick=()=>{let a=DB.attA.find(x=>x.pid===k);if(!a){const y=new Date().getFullYear(),n=DB.attA.filter(x=>String(x.num).includes("-"+y+"-")).length+1;a={pid:k,num:"ATA-"+y+"-"+String(n).padStart(4,"0"),date:new Date().toISOString().slice(0,10),op:opName()};DB.attA.push(a);log("Attestation de sortie animateur "+a.num+" éditée",k)}else log("Réédition de l'attestation animateur "+a.num,k);
-    a.motif=$("att_motif").value.trim();save();ATTCUR.a=a;pv.replaceChildren(attaDoc(ATTCUR));pv.hidden=false;b2.hidden=false;b1.textContent="🔄 Actualiser l'aperçu";pv.scrollIntoView({behavior:"smooth",block:"start"})};
+  ["att_pres","att_cure"].forEach(i=>$(i).onchange=()=>attChg(i,DB.cfg.att[i.slice(4)]||"",sync));$("att_motif").onchange=()=>{if(ATTCUR.a)attChg("att_motif",ATTCUR.a.motif||"",()=>{ATTCUR.a.motif=$("att_motif").value.trim();sync()})};
+  b1.onclick=async()=>{let a=DB.attA.find(x=>x.pid===k);const neuve=!a;if(neuve&&!await askV("Création de l'attestation de sortie animateur : un numéro officiel lui sera attribué."))return;if(!a){const y=new Date().getFullYear(),n=DB.attA.filter(x=>String(x.num).includes("-"+y+"-")).length+1;a={pid:k,num:"ATA-"+y+"-"+String(n).padStart(4,"0"),date:new Date().toISOString().slice(0,10),op:opName()};DB.attA.push(a);log("Attestation de sortie animateur "+a.num+" éditée",k)}else log("Réédition de l'attestation animateur "+a.num,k);
+    a.motif=$("att_motif").value.trim();save();ATTCUR.a=a;pv.replaceChildren(attaDoc(ATTCUR));pv.hidden=false;b2.hidden=false;b1.textContent="🔄 Actualiser l'aperçu";if(neuve)await infoMsg("Enregistrement réussi");pv.scrollIntoView({behavior:"smooth",block:"start"})};
   b2.onclick=()=>attPrint();P.scrollIntoView({behavior:"smooth",block:"start"})}
 function attaDoc(C){const L=C.L,d=L[L.length-1],a=C.a||{num:"",date:""},I=ataInfo(L),ID={};["civ","nom","prenom","dn","lieu"].forEach(k=>{for(let j=L.length-1;j>=0;j--)if(L[j][k]){ID[k]=L[j][k];break}});
   const fem=ID.civ==="Mme"||ID.civ==="Mlle",e=fem?"e":"",el=document.createElement("div");el.className="attdoc";const logo=(document.querySelector(".brand img")||{}).src||"";
@@ -2075,7 +2104,7 @@ function atTable(){const ed=atEdit(),q=sansAcc($("at_q").value.trim()),CO={ENFAN
   atCounts()}
 function atCounts(){const mx=ATCAT==="ADULTE"?4:5,R=atAll().filter(d=>!ATCAT||d.cat===ATCAT);document.querySelectorAll("#at_lv button").forEach((b,i)=>{const v=i<mx?ATTNIV[i]:"";b.querySelector("b").textContent=R.filter(d=>atVal(d)===v).length});
   const n=Object.keys(ATDRAFT).length;$("at_dirty").innerHTML="";if(n){const s=document.createElement("span");s.className="adirty";s.textContent="● "+n+" attribution(s) non enregistrée(s)";$("at_dirty").appendChild(s)}}
-$("at_y").onchange=async()=>{if(Object.keys(ATDRAFT).length&&!await askV("Des attributions non enregistrées seront perdues."))return;ATDRAFT={};ATSEL.clear();atRender()};
+$("at_y").onchange=async()=>{if(Object.keys(ATDRAFT).length&&!await askV("Des attributions non enregistrées seront perdues.","Voulez-vous continuer ?"))return;ATDRAFT={};ATSEL.clear();atRender()};
 $("at_q").oninput=atTable;
 $("at_apply").onclick=()=>{const v=$("at_bulk").value;if(!v)return infoMsg("Choisissez le niveau à attribuer.",false);const R=atAll().filter(d=>ATSEL.has(atKey(d)));if(!R.length)return infoMsg("Cochez d'abord les animateurs concernés.",false);
   const bad=R.filter(d=>d.cat==="ADULTE"&&v==="5ÈME ANNÉE");R.filter(d=>!bad.includes(d)).forEach(d=>{const k=atKey(d);if(v===(d.niv||""))delete ATDRAFT[k];else ATDRAFT[k]=v});ATSEL.clear();$("at_bulk").value="";atTable();
@@ -2156,13 +2185,13 @@ function mdRender(){const t=MDCUR,q=sansAcc($("mg_q").value.trim()),all=t[4]();
       inp.value=d[k]==null?"":String(d[k]);inp.dataset.r=ri;inp.dataset.c=ci;
       inp.onkeydown=e=>{if(e.key==="Enter"||e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const nx=tb.querySelector('input[data-r="'+(ri+(e.key==="ArrowUp"?-1:1))+'"][data-c="'+ci+'"]');inp.blur();if(nx)nx.focus()}if(e.key==="Escape"){inp.value=d[k]==null?"":String(d[k]);inp.blur()}};
       inp.onchange=()=>mdSet(t,d,k,l,inp,td);td.appendChild(inp);tr.appendChild(td)});tb.appendChild(tr)})}
-function mdSet(t,d,k,l,inp,td){const old=d[k]==null?"":String(d[k]);let nv=inp.value.trim();if(nv===old)return;
-  if(["mat","pid","code"].includes(k)&&!confirm("Modifier l'identifiant « "+l+" » peut casser les liens avec les autres tables. Confirmer ?")){inp.value=old;return}
+async function mdSet(t,d,k,l,inp,td){const old=d[k]==null?"":String(d[k]);let nv=inp.value.trim();if(nv===old)return;
+  if(!await askV("Table "+t[1]+" — "+mdId(t,d)+" — "+l+" : « "+old+" » devient « "+nv+" »."+(["mat","pid","code"].includes(k)?" Attention : modifier cet identifiant peut casser les liens avec les autres tables.":""))){inp.value=old;return}
   if(typeof d[k]==="number"&&nv!==""&&!isNaN(+nv))nv=+nv;
   d[k]=nv;if(d.imp&&t[0]==="hins"){const ik=impKey(d);DB.impEdits[ik]=Object.assign(DB.impEdits[ik]||{},{[k]:nv})}
   d.modif=new Date().toISOString();
   log("Modification données — table "+t[1]+" — "+mdId(t,d)+" — "+l+" : « "+old+" » → « "+nv+" »",d.mat||d.pid||d.code||"");
-  td.classList.add("ok");setTimeout(()=>td.classList.remove("ok"),1600)}
+  td.classList.add("ok");setTimeout(()=>td.classList.remove("ok"),1600);await infoMsg("Modification réussie")}
 $("mg_x").onclick=mdClose;$("mg_q").oninput=()=>{MDPAGE=0;mdRender()};$("mg_p").onclick=()=>{MDPAGE--;mdRender()};$("mg_n").onclick=()=>{MDPAGE++;mdRender()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mgrid").hidden&&document.activeElement.tagName!=="INPUT")mdClose()});
 // Téléchargement direct en PDF (flèche ⬇ à côté de chaque bouton d'impression)
@@ -2207,14 +2236,14 @@ function nav(){
     b.onclick=e=>{e.stopPropagation();const o=!li.classList.contains("open");closeDD();li.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o))};
     li.addEventListener("mouseleave",()=>li.classList.remove("nohover"));li.dataset.v=its.map(x=>x[0]).join(" ");li.append(b,dd);ul.appendChild(li)});
   go("home")}
-const VIEWS={mod:["mod"],arch:["arch"],attr:["attr"],res:["resp"],res_l:["resl"],comp:["comp"],sac_n:["sac","sacn"],sac_l:["sac","sacl"],att_c:["att"],att_a:["att"],bur_n:["bur","bun"],bur_l:["bur","bul"],fc_n:["fc","fcn"],fc_l:["fc","fcl"],anim_n:["anim","an"],anim_r:["anim","ar"],anim_d:["anim","ad"],anim_l:["alst"],home:["home"],pre_n:["pre","pn"],pre_a:["pre","pa"],dup:["dup"],ins:["ins"],lpre:["list"],lins:["list"],hins:["list"],dash:["dash"],pins:["pins"],hist:["hist"],year:["param","pyear"],pay:["param","ppay"],prof:["param","pprof"],mat:["param","pmat"],test:["param","ptest"],imp:["param","pimp"],users:["param","pusers"],siteadm:["param","psite"]};
+const VIEWS={mod:["mod"],arch:["arch"],attr:["attr"],res:["resp"],res_l:["resl"],comp:["comp"],sac_n:["sac","sacn"],sac_l:["sac","sacl"],att_c:["att"],att_a:["att"],bur_n:["bur","bun"],bur_l:["bur","bul"],fc_n:["fc","fcn"],fc_l:["fc","fcl"],anim_n:["anim","an"],anim_r:["anim","ar"],anim_d:["anim","ad"],anim_l:["alst"],home:["home"],pre_n:["pre","pn"],pre_a:["pre","pa"],ver:["pre","pa"],dup:["dup"],ins:["ins"],lpre:["list"],lins:["list"],hins:["list"],dash:["dash"],pins:["pins"],hist:["hist"],year:["param","pyear"],pay:["param","ppay"],prof:["param","pprof"],mat:["param","pmat"],test:["param","ptest"],imp:["param","pimp"],users:["param","pusers"],siteadm:["param","psite"]};
 const SECS=["mod","arch","attr","resp","resl","comp","sac","att","bur","fc","anim","alst","home","pre","dup","ins","list","dash","pins","hist","param","ph","kpi"];
 let LMODE="lpre";
 function siteNav(){
   const L=SITE.links,ul=$("tnl");ul.innerHTML="";
   const A=(t,h)=>{const a=document.createElement("a");a.href=h;a.target="_top";a.textContent=t;return a};
   [["Accueil",L.home],["À propos",L.home+"#apropos"],["Galerie",L.home+"#galerie"],["Le bureau catéchèse",L.home+"#bureau"],
-   ["Inscription catéchumènes",[["Pré-inscription de nouveau (elle)",L.preN,"pre_n"],["Pré-inscription des anciens",L.preA,"pre_a"]]],
+   ["Inscription catéchumènes",[["Pré-inscription de nouveau (elle)",L.preN,"pre_n"],["Pré-inscription des anciens",L.preA,"pre_a"],["Vérification de mon inscription, année "+ANNEE,L.ver||"verification-inscription.html","ver"]]],
    ["Inscription animateurs",[["Inscription de nouveau (elle) animateur(trice)",L.anN||L.home,"anim_n"],["Ré-inscription des animateurs",L.anR||L.home,"anim_r"]]],
    ["Contact",L.home+"#contact"],...(L.res&&resAvail()?[["Résultat",L.res]]:[])].forEach(([t,h])=>{const li=document.createElement("li");li.dataset.v="";
     if(typeof h==="string"){const a=A(t,h);if(t==="Résultat")a.className="nav-res";if(VUE==="res"&&t==="Résultat")li.dataset.v="res";li.appendChild(a)}
@@ -2258,7 +2287,8 @@ function go(v,label){
   $("wuser").textContent=u||"UTILISATEUR";
   $("wdate").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).replace(/(^|\s)\S/g,c=>c.toUpperCase());
   $("pwr").addEventListener("click",()=>{try{localStorage.removeItem("ktuser");sessionStorage.removeItem("ktauth")}catch(e){}})})();
-if(SITE){document.body.classList.add("site");document.title={pre_n:"CATECHESENDI – Pré-inscription nouveau (elle)",pre_a:"CATECHESENDI – Pré-inscription des anciens",anim_n:"CATECHESENDI – Inscription animateur(trice)",anim_r:"CATECHESENDI – Ré-inscription animateur(trice)"}[VUE]}
+if(VER)verInit();
+if(SITE){document.body.classList.add("site");document.title={pre_n:"CATECHESENDI – Pré-inscription nouveau (elle)",pre_a:"CATECHESENDI – Pré-inscription des anciens",ver:"CATECHESENDI – Vérification de mon inscription",anim_n:"CATECHESENDI – Inscription animateur(trice)",anim_r:"CATECHESENDI – Ré-inscription animateur(trice)"}[VUE]}
 DB.users=DB.users||[];
 // Compte SuperAdmin par défaut (toujours présent, sauf s'il a été supprimé volontairement par un SuperAdmin) : login SUPERADMIN, mot de passe Ndi@2026 — à changer à la première connexion
 if(!window.KT_HOSTED&&!DB.users.some(u=>u.login==="SUPERADMIN")&&!(DB.cfg&&DB.cfg.saDefDel)){DB.users.push({login:"SUPERADMIN",nom:"Super administrateur",groupe:"SuperAdmin",cat:"",niv:"",actif:true,chg:true,mdp:"Ndi@2026",defaut:1});save()}
@@ -2301,7 +2331,7 @@ function renderUsers(){if(!$("ugrp").options.length)GROUPS.forEach(g=>{const o=d
     const t=document.createElement("td"),be=document.createElement("button"),bd=document.createElement("button"),br=document.createElement("button");be.type=bd.type=br.type="button";be.className="btn sec";br.className="btn sec";bd.className="btn danger";be.style.cssText=bd.style.cssText=br.style.cssText="padding:5px 10px;font-size:.85rem;margin-right:6px";be.textContent="Modifier";br.textContent="Réinitialiser le mot de passe";bd.textContent="Supprimer";
     br.onclick=async()=>{if(!await askV("Réinitialisation du mot de passe de « "+u.login+" ». Un mot de passe provisoire sera créé."))return;
       const np="NDI"+String(Math.floor(1000+Math.random()*9000));u.mdp=np;u.chg=true;log("Réinitialisation du mot de passe de "+u.login,"");save();renderUsers();
-      await cfmShow("✔️","Modification réussie","Mot de passe provisoire de "+u.login+" : "+np+" (l'utilisateur est autorisé à le changer).",[["OK","",true]])};
+      await cfmShow("✓","Enregistré avec succès","Mot de passe provisoire de "+u.login+" : "+np+" (l'utilisateur est autorisé à le changer).",[["OK","",true]],"ok")};
     be.onclick=()=>{UED=u;$("ulog").value=u.login;$("ulog").disabled=true;$("unom").value=u.nom||"";$("ugrp").value=u.groupe;$("ucat").value=u.cat||"";$("univ").value=u.niv||"";$("uact").checked=u.actif!==false;$("uchg").checked=!!u.chg;$("upw").value="";$("upw").placeholder="Laisser vide pour garder l'actuel";$("upwl").textContent="Nouveau mot de passe";$("ucancel").hidden=false;$("ulog").scrollIntoView({block:"center"})};
     bd.onclick=async()=>{if(u.groupe==="SuperAdmin"&&DB.users.filter(x=>x.groupe==="SuperAdmin"&&x.actif!==false&&x!==u).length===0&&hasSA()){$("umsg").textContent="Impossible de supprimer le dernier SuperAdmin actif.";return}
       if(!await askV("Suppression du compte « "+u.login+" »."))return;DB.users=DB.users.filter(x=>x!==u);if(u.login==="SUPERADMIN")DB.cfg.saDefDel=1;log("Suppression du compte utilisateur "+u.login,"");save();uReset();renderUsers();await infoMsg("Suppression réussie")};
@@ -2400,23 +2430,47 @@ const preOk=(base,saisi)=>{const S=new Set(preToks(saisi)),L=[...new Set(String(
 const idMatch=(d,o)=>{return !!idNorm(o.nom)&&idNorm(d.nom)===idNorm(o.nom)&&!!o.dn&&String(d.dn||"").slice(0,10)===o.dn&&!!idNorm(o.lieu)&&idNorm(d.lieu)===idNorm(o.lieu)&&preOk(d.prenom,o.pre)};
 function personsIn(L){const m=new Map();L.forEach(d=>{const k=d.pid||d.code;if(!m.has(k))m.set(k,[]);m.get(k).push(d)});
   return [...m.values()].map(h=>h.sort((x,y)=>(y.annee||"").localeCompare(x.annee||"")))}
+// Les 4 informations obligatoires de la recherche par nom
+function qaIdent(){const miss=[["qan","le nom"],["qap","au moins un prénom"],["qadn","la date de naissance"],["qal","le lieu de naissance"]].filter(([i])=>!$(i).value.trim());
+    QAF.forEach(i=>$(i).parentNode.classList.toggle("bad",miss.some(x=>x[0]===i)));
+    if(miss.length){$("ea").textContent="Informations obligatoires manquantes : "+miss.map(x=>x[1]).join(", ")+".";$(miss[0][0]).focus();return null}
+    return {nom:$("qan").value.trim(),pre:$("qap").value.trim(),dn:$("qadn").value,lieu:$("qal").value.trim()};}
 let LKDN="";
+// ---------- Page « Vérification de mon inscription » (année en cours)
+let VERD=null;
+function verOpen(d){VERD=d;const ins=d.statut==="ins";$("ea").textContent="";$("pa").classList.toggle("att",!ins);$("wa").hidden=false;$("ca").textContent=d.code||d.mat||"—";
+  const t=$("duptx"),b=document.createElement("b");t.textContent="";b.textContent=d.nom+" "+d.prenom+(ins?" est bien inscrit(e) pour "+ANNEE+".":" est pré-inscrit(e) pour "+ANNEE+", mais l'inscription n'est pas encore finalisée.");
+  t.append(b,ins?"Vous pouvez rééditer la fiche d'inscription.":"Rapprochez-vous du bureau de la catéchèse pour la finaliser. La fiche d'inscription sera disponible ici ensuite.");
+  $("a_dup").textContent=ins?"Rééditer ma fiche d'inscription":"Voir ma fiche de pré-inscription";
+  const a=$("ares");a.innerHTML="";[["Nom et prénoms",d.nom+" "+d.prenom],["Année KT",d.annee||ANNEE],["Statut",ins?"Inscrit(e)":"Pré-inscrit(e)"],["Catégorie",d.cat||"—"],["Niveau",d.niv||"—"],["Jour de cours",d.jour||"—"],...(ins&&d.ins&&d.ins.date?[["Date d'inscription",String(d.ins.date).replace(/^(\d{4})-(\d\d)-(\d\d).*$/,"$3/$2/$1")]]:[])].forEach(([l,v])=>{const x=document.createElement("div"),m=document.createElement("small"),g=document.createElement("b");m.textContent=l;g.textContent=v;x.append(m,g);a.appendChild(x)});
+  setPh("a_",d.photo||"");$("pa").scrollIntoView({block:"start"})}
+function verFind(){VERD=null;$("qlk").hidden=true;$("wa").hidden=true;$("alist").hidden=true;$("ea").textContent="";const parMat=qaMode()==="mat";let o;
+  const lk=q=>{$("qlkt").textContent="Matricule "+q+" : saisissez la date de naissance pour afficher l'inscription.";$("qlk").hidden=false;$("qlkd").focus()};
+  if(parMat){const q=cleanC($("qa").value);if(!q){$("qa").parentNode.classList.add("bad");$("ea").textContent="Saisissez un matricule.";$("qa").focus();return}if(!LKDN)return lk(q);o={mat:q,dn:LKDN}}
+  else if(!(o=qaIdent()))return;
+  let r;try{r=KTAPI.pubVerif(o)}catch(e){$("ea").textContent="Le serveur ne répond pas. Réessayez dans un instant.";return}
+  if(!r.ok){$("ea").textContent=r.error||"Recherche impossible.";return}
+  if(!r.res.length){$("ea").textContent="Aucune pré-inscription ni inscription trouvée pour "+ANNEE+" avec ces informations. Vérifiez votre saisie, ou contactez le bureau de la catéchèse.";if(parMat)lk(o.mat);return}
+  if(r.res.length>1){$("ea").textContent="Plusieurs personnes correspondent : saisissez tous les prénoms, ou recherchez par matricule.";return}
+  verOpen(r.res[0])}
+function verPrint(){const d=VERD;if(!d)return;if(d.statut!=="ins"){const u=SITE?SITE.links.preA:"preinscription-ancien.html";if(window.KTNAV)KTNAV(u);else window.top.location.href=u;return}
+  log("Fiche d'inscription (réédition)",d.code);showFiche(d,true)}
+function verInit(){$("pa").classList.add("verm");$("pa").querySelector(".ptitle").textContent="VÉRIFICATION DE MON INSCRIPTION, ANNÉE "+ANNEE;$("pa").querySelector(".qlead").textContent="Vérifiez si votre inscription est finalisée par le bureau de la catéchèse, et rééditez votre fiche d'inscription.";
+  $("qa").parentNode.querySelector("small").textContent="Il figure sur votre fiche de pré-inscription.";$("qal").parentNode.querySelector("small").textContent="Exactement comme sur votre fiche de pré-inscription.";
+  $("sa").lastChild.textContent=$("san").lastChild.textContent="Vérifier mon inscription";$("qlkb").textContent="Vérifier mon inscription"}
 $("qlkb").onclick=()=>{const v=$("qlkd").value;if(!v){$("ea").textContent="Saisissez la date de naissance.";$("qlkd").focus();return}LKDN=v;try{ancFind()}finally{LKDN=""}};
 $("san").onclick=$("sa").onclick=()=>{$("qlkd").value="";ancFind()};
-function ancFind(){$("qlk").hidden=true;
+function ancFind(){if(VER)return verFind();$("qlk").hidden=true;const src=()=>[...ancSrc(),...DB.r.filter(d=>(d.annee||"2026-2027")===ANNEE)];
   curA=null;$("wa").hidden=true;$("alist").hidden=true;$("ea").textContent="";
   const parMat=qaMode()==="mat";let P;
   if(parMat){const q=cleanC($("qa").value);if(!q){$("qa").parentNode.classList.add("bad");$("ea").textContent="Saisissez un matricule.";$("qa").focus();return}
     const R=window.KTAPI&&PUBLIC?KTAPI.pubAnciens(q,LKDN,DB):null;
     if(R&&R.verrou){$("qlkt").textContent="Le matricule "+q+" est déjà pré-inscrit pour "+ANNEE+". Saisissez la date de naissance pour rééditer la fiche ou modifier les informations personnelles.";$("qlk").hidden=false;if(LKDN)$("ea").textContent="Cette date de naissance ne correspond pas au matricule "+q+".";$("qlkd").focus();return}
-    const AS=ancSrc(),hit=findIn(AS,q);if(!hit){$("ea").textContent="Aucun ancien avec le matricule « "+q+" » dans l'historique des inscrits.";return}
+    const AS=src(),hit=findIn(AS,q);if(!hit){$("ea").textContent="Aucun ancien avec le matricule « "+q+" » dans l'historique des inscrits.";return}
     P=[AS.filter(d=>d.pid===hit.pid)]}
-  else{const miss=[["qan","le nom"],["qap","au moins un prénom"],["qadn","la date de naissance"],["qal","le lieu de naissance"]].filter(([i])=>!$(i).value.trim());
-    QAF.forEach(i=>$(i).parentNode.classList.toggle("bad",miss.some(x=>x[0]===i)));
-    if(miss.length){$("ea").textContent="Informations obligatoires manquantes : "+miss.map(x=>x[1]).join(", ")+".";$(miss[0][0]).focus();return}
-    const o={nom:$("qan").value.trim(),pre:$("qap").value.trim(),dn:$("qadn").value,lieu:$("qal").value.trim()};
+  else{const o=qaIdent();if(!o)return;
     if(window.KTAPI&&PUBLIC)KTAPI.pubAnciens("",o.dn,DB,o);
-    P=personsIn(ancSrc()).filter(h=>h.some(d=>idMatch(d,o)))}
+    P=personsIn(src()).filter(h=>h.some(d=>idMatch(d,o)))}
   P=P.map(h=>h.slice().sort((x,y)=>(y.annee||"").localeCompare(x.annee||""))).filter(h=>h.length);
   // même personne (nom, prénoms, date de naissance) avec plusieurs matricules dans l'historique : on regroupe et on garde la dernière année
   {const M=new Map();P.forEach(h=>{const d=h[0],k=d.dn?sansAcc(d.nom+d.prenom).replace(/[^A-Z]/g,"")+"|"+d.dn:"#"+(d.pid||d.code);M.set(k,(M.get(k)||[]).concat(h))});
@@ -2431,27 +2485,30 @@ function ancFind(){$("qlk").hidden=true;
     const t6=document.createElement("td"),b=document.createElement("button");b.type="button";b.className="btn sec";b.style.padding="5px 10px";b.textContent="Sélectionner";b.onclick=()=>ancLoad(h);t6.appendChild(b);tr.appendChild(t6);tb.appendChild(tr)});
   $("alist").hidden=false}
 // ---------- Ancien déjà pré-inscrit : duplicata de la fiche + informations personnelles modifiables
-const DLOCK=["cat","niv","annee","jour"],DPERSO=F.map(f=>f[0]).filter(k=>!DLOCK.includes(k)); // même liste dans server.js
+const DLOCK=["cat","niv","annee"],DPERSO=F.map(f=>f[0]).filter(k=>!DLOCK.includes(k)); // même liste dans server.js
 let curDup=null,DUP0={};
 function dupMode(on,ro){$("pa").classList.toggle("dupm",!!on);$("pa").classList.toggle("dupro",!!ro);if(!on)curDup=null;
   F.forEach(([k])=>{const lock=!!on&&(ro||DLOCK.includes(k)),w=$("a_"+k+"_w");if(k!=="annee")$("a_"+k).disabled=lock;w.classList.toggle("nomod",lock);w.querySelectorAll('input[type=radio]').forEach(i=>i.disabled=lock)})}
 function dupOpen(d,ro){curA=null;curDup=d;const ins=d.statut==="ins"||ro;$("ea").textContent="";$("ea2").textContent="";$("wa").hidden=false;$("ca").textContent=d.code||d.mat||"—";
-  const t=$("duptx");t.textContent="";const b=document.createElement("b");b.textContent=d.nom+" "+d.prenom+" est déjà "+(ins?"inscrit(e)":"pré-inscrit(e)")+" pour "+ANNEE+".";t.append(b,ro?"Vous pouvez rééditer la fiche. Elle n'est plus modifiable ici.":"Rééditez la fiche, ou corrigez les informations personnelles ci-dessous. Les informations de catéchèse ne sont pas modifiables.");
-  const a=$("ares");a.innerHTML="";[["Nom et prénoms",d.nom+" "+d.prenom],["Année KT",d.annee||ANNEE],["Statut",ins?"Inscrit(e)":"Pré-inscrit(e)"],["Catégorie",d.cat||"—"],["Niveau",d.niv||"—"],["Jour de cours",d.jour||"—"]].forEach(([l,v])=>{const x=document.createElement("div"),m=document.createElement("small"),g=document.createElement("b");m.textContent=l;g.textContent=v;x.append(m,g);a.appendChild(x)});
+  const t=$("duptx");t.textContent="";const b=document.createElement("b");b.textContent=d.nom+" "+d.prenom+" est déjà pré-inscrit(e) pour "+ANNEE+".";t.append(b,ro?"Vous pouvez rééditer la fiche. Elle n'est plus modifiable ici.":"Rééditez la fiche de pré-inscription, ou modifiez vos informations et le jour de cours ci-dessous. La catégorie, le niveau et l'année ne sont pas modifiables.");
+  if(ins&&PUBLIC&&SITE){const l=document.createElement("a");l.href=SITE.links.ver||"verification-inscription.html";l.target="_top";l.textContent="Voir ma fiche d'inscription";t.append(" Le bureau a finalisé votre inscription. ",l)}
+  const a=$("ares");a.innerHTML="";[["Nom et prénoms",d.nom+" "+d.prenom],["Année KT",d.annee||ANNEE],["Statut","Pré-inscrit(e)"],["Catégorie",d.cat||"—"],["Niveau",d.niv||"—"],["Jour de cours",d.jour||"—"]].forEach(([l,v])=>{const x=document.createElement("div"),m=document.createElement("small"),g=document.createElement("b");m.textContent=l;g.textContent=v;x.append(m,g);a.appendChild(x)});
   fill("a_",d);$("a_annee").value=d.annee||ANNEE;$("a_niv").value=d.niv||"";dupMode(true,ro);DUP0=dupVals();$("pa").scrollIntoView({block:"start"})}
 function dupPrint(){if(!curDup)return;const d=curDup;
   if(!$("pa").classList.contains("dupro")&&dupChanged().length){$("ea2").textContent="Vous avez des modifications non enregistrées : cliquez sur « Enregistrer mes modifications » avant de rééditer la fiche.";$("ea2").scrollIntoView({block:"center"});return}
-  $("ea2").textContent="";log("Duplicata fiche (réédition)",d.code);showFiche(d,true)}
+  $("ea2").textContent="";log("Duplicata fiche (réédition)",d.code);showFiche(preView(d),true)}
+// Fiche de pré-inscription, même si le bureau a déjà finalisé l'inscription
+function preView(d){const o=Object.assign({},d,{statut:"pre"});delete o.ins;return o}
 function dupVals(){const o=collect("a_"),n={};DPERSO.forEach(k=>n[k]=k==="nom"?o[k].toUpperCase():o[k]);n.photo=o.photo;return n}
 function dupChanged(){const n=dupVals();return Object.keys(n).filter(k=>n[k]!==DUP0[k])}
-$("a_dup").onclick=$("a_dup2").onclick=dupPrint;
+$("a_dup").onclick=$("a_dup2").onclick=()=>VER?verPrint():dupPrint();
 $("a_dsave").onclick=async()=>{const d=curDup;if(!d||$("pa").classList.contains("dupro"))return;$("ea2").textContent="";
   const n=dupVals(),e=valid(n,F.filter(f=>DPERSO.includes(f[0])));if(e){$("ea2").textContent=e;return}
   if(!dupChanged().length){$("ea2").textContent="Aucune modification à enregistrer.";return}
-  if(!await askV("Modification des informations personnelles de "+d.nom+" "+d.prenom+"."))return;
+  if(!await askV("Modification de la pré-inscription de "+d.nom+" "+d.prenom+"."))return;
   if(window.KTAPI&&PUBLIC){const b=$("a_dsave");b.disabled=true;try{const r=await KTAPI.pubMaj({mat:d.mat||d.pid||d.code,dn:d.dn,d:n});Object.assign(d,r.fiche)}catch(x){$("ea2").textContent="Modification non enregistrée : "+x.message;return}finally{b.disabled=false}}
   else{const old={nom:d.nom,prenom:d.prenom,dn:d.dn,lieu:d.lieu};Object.assign(d,n);d.modif=new Date().toISOString();idFixRecord(d.pid,n,old);log("Modification des informations personnelles",d.code);save()}
-  dupOpen(d,false);await infoMsg("Modification réussie");showFiche(d,true)};
+  dupOpen(d,false);await infoMsg("Modification réussie");showFiche(preView(d),true)};
 function ancLoad(H){
   $("alist").hidden=true;$("ea").textContent="";
   curA=H[0];
