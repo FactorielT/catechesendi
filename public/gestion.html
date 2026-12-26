@@ -64,6 +64,7 @@ nav button.on{background:transparent;border-bottom-color:#fff}
 .go{background:#5cb85c;color:#fff;border:1px solid #4cae4c;border-radius:6px;padding:10px 20px;font:italic 700 1rem Arial,sans-serif;text-decoration:underline;cursor:pointer}
 .pt{text-align:center;font:700 clamp(1.2rem,4vw,2rem) "Comic Sans MS",Arial,sans-serif;color:var(--pr);margin:14px 0}.ct{display:block;white-space:pre-line;font-size:.85rem;color:var(--mut);margin-top:4px}
 .fh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.fh img{height:70px}
+.fnote{margin:0 0 14px;padding:10px 14px;border:2px solid #c62828;border-radius:10px;background:#fff5f4;color:#b71c1c;font-weight:700;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}.fnote p{margin:2px 0 0}
 .sg{display:flex;justify-content:space-between;margin-top:40px;font-size:.85rem}.sg div{border-top:1px solid var(--tx);padding-top:4px;width:44%;text-align:center}
 @media print{:root:not(.x):not(.y){--bg:#fff;--card:#fff;--tx:#000;--mut:#444;--pr:#0000c0;--bd:#ccc}}
 .mbar{display:none}
@@ -1567,6 +1568,8 @@ function showFiche(d,dup){window.KTFICHE=d;
   const b=$("fb");b.replaceChildren(recap(d));
   const g=document.createElement("div");
   g.innerHTML='<p style="margin-top:20px">Fait à Abidjan, le <span></span></p><div class="sg"><div class="sg1">Signature du catéchumène / parent</div><div>Le Responsable de la coordination</div></div>';
+  if(d.kind!=="anim"&&d.statut!=="ins"){g.querySelector(".sg").remove();const n=document.createElement("div");n.className="fnote";n.innerHTML="<b>IMPORTANT</b><p></p>";
+    n.lastChild.textContent=d.pay&&d.pay.mode==="mobile"?"La pré-inscription ne vaut pas inscription. Votre inscription sera finalisée dès que le paiement Mobile Money est confirmé. Sinon, vous devez impérativement vous rendre à la paroisse, au bureau de la catéchèse.":"La pré-inscription ne vaut pas inscription. Vous devez impérativement vous rendre à la paroisse, au bureau de la catéchèse, pour finaliser votre inscription.";b.prepend(n)}
   g.querySelector("span").textContent=new Date().toLocaleDateString("fr-FR");if(d.kind==="anim")g.querySelector(".sg1").textContent="Signature de l'animateur(trice)";b.appendChild(g);$("fiche").hidden=false}
 let PUBDONE=false;
 function backToSite(){const u=SITE?SITE.links.home:$("backsite").href;try{(window.KTNAV?KTNAV(u):(window.top.location.href=u))}catch(e){location.href=u}}
