@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="light" style="color-scheme:light">
 <head>
 <script>window.KT_HOSTED=true</script>
-<script src="assets/kt-api.js?v=8"></script>
+<script src="assets/kt-api.js?v=9"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Catéchèse NDI</title>
@@ -323,7 +323,7 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
     <p class="err" id="umsg" style="margin:8px 0 0"></p>
     <h3>Droits par groupe</h3>
     <div class="tw" style="background:#fff;border-radius:10px"><table><thead><tr><th>Groupe</th><th>Droits</th></tr></thead><tbody>
-      <tr><td><b>Compte principal</b></td><td style="white-space:normal">Accès complet. Seul compte à voir : Année catéchétique (ouverture / fermeture), Paramètres de paiement, Numérotation des matricules, Importation Excel, Historique des opérations, Création des comptes utilisateurs, Archivage des données et Modification des données. Il ne peut être ni supprimé, ni désactivé.</td></tr>
+      <tr><td><b>Compte principal</b></td><td style="white-space:normal">Accès complet. Seul compte à voir (sauf « Modification des données », ouverte aussi au login FE) : Année catéchétique (ouverture / fermeture), Paramètres de paiement, Numérotation des matricules, Importation Excel, Historique des opérations, Création des comptes utilisateurs, Archivage des données et Modification des données. Il ne peut être ni supprimé, ni désactivé.</td></tr>
       <tr><td><b>SuperAdmin</b></td><td style="white-space:normal">Tout, sauf les rubriques du compte principal. Seul groupe à voir l'Administration du site internet.</td></tr>
       <tr><td><b>Admin</b></td><td style="white-space:normal">Tout, sauf les rubriques du compte principal et l'administration du site internet.</td></tr>
       <tr><td><b>Responsable Catégorie</b></td><td style="white-space:normal">Mêmes restrictions que l'Admin, et ne voit que les enregistrements de sa catégorie.</td></tr>
@@ -1322,39 +1322,60 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
 #mod .mc .s{font-size:.84rem;color:#5a6478;min-height:2.4em}
 #mod .mc button{margin-top:auto;border:0;border-radius:12px;padding:11px;font:800 .92rem system-ui;color:#fff;background:var(--cc);cursor:pointer;transition:transform .15s,filter .2s}
 #mod .mc button:hover{transform:translateY(-2px);filter:brightness(1.08)}
-#mgrid{position:fixed;inset:0;z-index:50;background:rgba(10,20,30,.55);display:flex;align-items:stretch;justify-content:center;padding:14px}
-#mgrid[hidden]{display:none!important}
-#mgrid .gw{background:#fff;border-radius:16px;width:100%;max-width:1600px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
-#mgrid .gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:#14705a;color:#fff}
-#mgrid .gh h3{margin:0;border:0;padding:0;color:#fff;font:800 1.05rem system-ui;flex:1 1 auto}
-#mgrid .gh input{height:38px;border:0;border-radius:10px;padding:0 12px;width:min(320px,60vw);color:#1d2433}
-#mgrid .gh button{height:38px;border:0;border-radius:10px;padding:0 14px;font:800 .88rem system-ui;cursor:pointer;background:#fff;color:#14705a}
-#mgrid .gh .x{background:#c0392b;color:#fff}
-#mgrid .gi{padding:6px 16px;font-size:.82rem;color:#5a6478;background:#f4f7f6;border-bottom:1px solid #e3e8f2;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-#mgrid .gi b{color:#14705a}
-#mgrid .gt{flex:1;overflow:auto}
-#mgrid table{border-collapse:separate;border-spacing:0;font:13px Calibri,"Segoe UI",Arial,sans-serif}
-#mgrid th{position:sticky;top:0;z-index:2;background:#e8eef0;color:#1d2433;border-right:1px solid #c9d3d6;border-bottom:2px solid #9fb0b4;padding:6px 8px;white-space:nowrap;text-align:left;font-weight:700}
-#mgrid th.rn,#mgrid td.rn{position:sticky;left:0;z-index:1;background:#e8eef0;color:#5a6478;text-align:center;min-width:46px;font-weight:700}
-#mgrid th.rn{z-index:3}
-#mgrid td{border-right:1px solid #e1e6e8;border-bottom:1px solid #e1e6e8;padding:0;background:#fff}
+:is(#mgrid,#mhist){position:fixed;inset:0;z-index:50;background:rgba(10,20,30,.55);display:flex;align-items:stretch;justify-content:center;padding:14px}
+:is(#mgrid,#mhist)[hidden]{display:none!important}
+:is(#mgrid,#mhist) .gw{background:#fff;border-radius:16px;width:100%;max-width:1600px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+:is(#mgrid,#mhist) .gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:#14705a;color:#fff}
+:is(#mgrid,#mhist) .gh h3{margin:0;border:0;padding:0;color:#fff;font:800 1.05rem system-ui;flex:1 1 auto}
+:is(#mgrid,#mhist) .gh input{height:38px;border:0;border-radius:10px;padding:0 12px;width:min(320px,60vw);color:#1d2433}
+:is(#mgrid,#mhist) .gh button{height:38px;border:0;border-radius:10px;padding:0 14px;font:800 .88rem system-ui;cursor:pointer;background:#fff;color:#14705a}
+:is(#mgrid,#mhist) .gh .x{background:#c0392b;color:#fff}
+:is(#mgrid,#mhist) .gi{padding:6px 16px;font-size:.82rem;color:#5a6478;background:#f4f7f6;border-bottom:1px solid #e3e8f2;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+:is(#mgrid,#mhist) .gi b{color:#14705a}
+:is(#mgrid,#mhist) .gt{flex:1;overflow:auto}
+:is(#mgrid,#mhist) table{border-collapse:separate;border-spacing:0;font:13px Calibri,"Segoe UI",Arial,sans-serif}
+:is(#mgrid,#mhist) th{position:sticky;top:0;z-index:2;background:#e8eef0;color:#1d2433;border-right:1px solid #c9d3d6;border-bottom:2px solid #9fb0b4;padding:6px 8px;white-space:nowrap;text-align:left;font-weight:700}
+:is(#mgrid,#mhist) th.rn,:is(#mgrid,#mhist) td.rn{position:sticky;left:0;z-index:1;background:#e8eef0;color:#5a6478;text-align:center;min-width:46px;font-weight:700}
+:is(#mgrid,#mhist) th.rn{z-index:3}
+:is(#mgrid,#mhist) td{border-right:1px solid #e1e6e8;border-bottom:1px solid #e1e6e8;padding:0;background:#fff}
 #mgrid td input{text-transform:none!important;border:0;outline:0;padding:5px 7px;font:inherit;background:transparent;color:#1d2433;width:100%;min-width:110px;box-sizing:border-box;border-radius:0;height:auto}
 #mgrid td input:focus{box-shadow:inset 0 0 0 2px #14705a;background:#f0fbf6}
-#mgrid td.ok input{background:#d8f5e6;transition:background 1.5s}
-#mgrid td.ro input{color:#7a8396;background:#f6f6f6}
-#mgrid .gp{display:flex;gap:10px;align-items:center;justify-content:center;padding:8px;border-top:1px solid #e3e8f2;font-size:.86rem}
-#mgrid .gp button{border:1px solid #14705a;background:#fff;color:#14705a;border-radius:8px;padding:5px 12px;cursor:pointer;font-weight:700}
+:is(#mgrid,#mhist) td.ok input{background:#d8f5e6;transition:background 1.5s}
+:is(#mgrid,#mhist) td.ro input{color:#7a8396;background:#f6f6f6}
+:is(#mgrid,#mhist) .gp{display:flex;gap:10px;align-items:center;justify-content:center;padding:8px;border-top:1px solid #e3e8f2;font-size:.86rem}
+:is(#mgrid,#mhist) .gp button{border:1px solid #14705a;background:#fff;color:#14705a;border-radius:8px;padding:5px 12px;cursor:pointer;font-weight:700}
+#mgrid td.rn{white-space:nowrap;padding:0 4px}
+#mgrid .mdel{border:0;background:none;color:#b3261e;cursor:pointer;width:32px;height:30px;padding:0;margin-left:4px;vertical-align:middle;border-radius:7px}#mgrid .mdel:hover{background:#fde8e6}#mgrid .mdel svg{width:17px;height:17px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mgrid button:focus-visible,#mhist button:focus-visible,#madd button:focus-visible{outline:3px solid #f0a92e;outline-offset:1px}
+#mhist td{padding:6px 8px;vertical-align:top;color:#1d2433}#mhist td.lg{max-width:280px;overflow-wrap:anywhere}
+#mhist .gh select{height:38px;border:0;border-radius:10px;padding:0 8px;width:auto;color:#1d2433;background:#fff}
+#mhist .ac{font-weight:800}#mhist .ac.SUPPRESSION{color:#b3261e}#mhist .ac.AJOUT{color:#14705a}#mhist .ac.MODIFICATION{color:#8a5200}
+#mhist .voir{border:0;background:none;color:#1F5FAF;font:700 13px system-ui;text-decoration:underline;cursor:pointer;padding:0}
+#madd{position:fixed;inset:0;z-index:55;background:rgba(10,20,30,.55);display:grid;place-items:center;padding:14px}#madd[hidden]{display:none!important}
+#madd .aw{background:#fff;color:#1d2433;border-radius:16px;width:100%;max-width:980px;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+#madd h3{margin:0;padding:14px 18px;background:#14705a;color:#fff;border:0;font:800 1.05rem system-ui}
+#madd .ab{padding:16px 18px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 14px}
+#madd label{color:#1d2433;font-weight:600;font-size:.88rem}#madd .ab input,#madd .ab select{background:#fff;color:#1d2433;border:1px solid #9fb0b4;min-height:44px}#madd small{color:#5a6478;font-size:.8rem}
+#madd dl{grid-column:1/-1;display:grid;grid-template-columns:minmax(120px,240px) minmax(0,1fr);gap:4px 14px;margin:0}#madd dd{overflow-wrap:anywhere;margin:0}
+#madd .af{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:12px 18px;border-top:1px solid #e3e8f2}#madd .af p{flex:1;margin:0}
 </style>
 <div class="mb">
- <div class="mh"><h2>MODIFICATION DES DONNÉES</h2><p>Réservé au SuperAdmin. Cliquez sur une table pour l'ouvrir en tableau modifiable : chaque modification est enregistrée immédiatement et tracée dans l'Historique des opérations.</p></div>
+ <div class="mh"><h2>MODIFICATION DES DONNÉES</h2><p>Ouvrez une table pour ajouter, modifier ou supprimer une ligne. Chaque action est enregistrée immédiatement et gardée, avec son auteur, dans l'historique d'action sur les tables.</p></div>
  <div class="mbody"><div class="mcards" id="md_cards"></div></div>
 </div>
 <div id="mgrid" hidden><div class="gw">
- <div class="gh"><h3 id="mg_t"></h3><input id="mg_q" placeholder="RECHERCHER DANS LA TABLE"><button type="button" class="x" id="mg_x">✕ Fermer</button></div>
+ <div class="gh"><h3 id="mg_t"></h3><input id="mg_q" placeholder="RECHERCHER DANS LA TABLE"><button type="button" id="mg_add">＋ Ajouter une ligne</button><button type="button" class="x" id="mg_x">✕ Fermer</button></div>
  <div class="gi" id="mg_i"></div>
  <div class="gt"><table><thead><tr id="mg_h"></tr></thead><tbody id="mg_b"></tbody></table></div>
  <div class="gp"><button type="button" id="mg_p">◀ Précédent</button><span id="mg_pi"></span><button type="button" id="mg_n">Suivant ▶</button></div>
 </div></div>
+<div id="mhist" hidden><div class="gw">
+ <div class="gh"><h3>Historique d'action sur les tables</h3><select id="mh_a" aria-label="Action"><option value="">Toutes les actions</option><option>AJOUT</option><option>MODIFICATION</option><option>SUPPRESSION</option></select><select id="mh_t" aria-label="Table"></select><input id="mh_q" aria-label="Rechercher" placeholder="AUTEUR, MATRICULE, NOM…"><button type="button" class="x" id="mh_x">✕ Fermer</button></div>
+ <div class="gi" id="mh_i"></div>
+ <div class="gt"><table><thead><tr><th>DATE ET HEURE</th><th>AUTEUR</th><th>ACTION</th><th>TABLE</th><th>MATRICULE</th><th>NOM ET PRÉNOMS</th><th>ANNÉE</th><th>COLONNE</th><th>AVANT</th><th>APRÈS</th><th>DÉTAIL</th></tr></thead><tbody id="mh_b"></tbody></table></div>
+ <div class="gp"><button type="button" id="mh_p">◀ Précédent</button><span id="mh_pi"></span><button type="button" id="mh_n">Suivant ▶</button></div>
+</div></div>
+<div id="madd" hidden><div class="aw" role="dialog" aria-modal="true" aria-labelledby="ma_t"><h3 id="ma_t"></h3><div class="ab" id="ma_b"></div><div class="af"><p class="err" id="ma_e" role="alert"></p><button type="button" class="btn sec" id="ma_no">Annuler</button><button type="button" class="btn" id="ma_ok">Enregistrer</button></div></div></div>
 </section>
 <section id="ph" hidden>
   <div class="card" style="text-align:center;padding:40px 18px"><h2 class="ptitle" id="pht"></h2>
@@ -1413,7 +1434,7 @@ const PUBLIC=!!VUE,VER=VUE==="ver";
 // Rubriques du compte principal uniquement (le serveur applique la même règle)
 const PRINC=["year","pay","mat","imp","hist","users","arch","mod"];
 const estPrinc=()=>!window.KT_SERVER_USER||!!window.KT_SERVER_USER.principal;
-const can=v=>{if(PRINC.includes(v)&&!estPrinc())return false;const a=ACCESS[$("role").value];if(a===undefined)return false;if(!a)return true;if(Array.isArray(a))return a.some(x=>v===x||(x.startsWith("ph:")&&v.startsWith(x)));return !a.deny.includes(v)};
+const can=v=>{if(v==="mod"&&window.KT_SERVER_USER&&window.KT_SERVER_USER.donnees)return true;if(PRINC.includes(v)&&!estPrinc())return false;const a=ACCESS[$("role").value];if(a===undefined)return false;if(!a)return true;if(Array.isArray(a))return a.some(x=>v===x||(x.startsWith("ph:")&&v.startsWith(x)));return !a.deny.includes(v)};
 // Périmètre des responsables : ne voient que leur catégorie (et leur niveau)
 let SC={cat:"",niv:""},CURU=null;
 function visible(d){const r=$("role").value;if(r==="Responsable Catégorie")return !SC.cat||d.cat===SC.cat;if(r==="Responsable Niveau")return (!SC.cat||d.cat===SC.cat)&&(!SC.niv||d.niv===SC.niv);return true}
@@ -2181,18 +2202,22 @@ const MDT=[
  ["anim","ANIMATEUR","Table unique des animateurs (toutes années).","#862e9c",()=>DB.anim||[],FA],
  ["fc","FORMATION CONTINUE","Inscrits de la formation continue.","#c2185b",()=>DB.fc||[],null],
  ["bur","BUREAU KT","Membres des bureaux de la catéchèse.","#0a6e8a",()=>DB.bur||[],null],
- ["sac","SACREMENTS","Dossiers de sacrements enregistrés.","#5b4a7a",()=>Object.entries(DB.sac||{}).map(([k,v])=>{v.__k=k;return v}),null]];
+ ["sac","SACREMENTS","Dossiers de sacrements enregistrés.","#5b4a7a",()=>Object.entries(DB.sac||{}).map(([k,v])=>{MDK.set(v,k);return v}),null]];
+const MDK=new WeakMap(),MDTAB={ins:"inscription",pre:"preinscription",hins:"historique_inscription",hpre:"historique_preinscription",anim:"animateur",fc:"formation_continue",bur:"bureau_membre",sac:"sacrement"},MDKT=["ins","pre","hins","hpre"];
+const MDPAR={po:"Père originaire de",pprof:"Profession père",prel:"Religion père",mo:"Mère originaire de"};
+const MDSACL={bnum:"N° baptême",dn:"Date de naissance",lieu:"Lieu de naissance",pere:"Père",mere:"Mère",parrain:"Parrain / marraine",bdate:"Date baptême",blieu:"Lieu baptême",bpretre:"Prêtre (baptême)",btype:"Type de baptême",comdate:"Date communion",comlieu:"Lieu communion",cdate:"Date confirmation",clieu:"Lieu confirmation",cpretre:"Célébrant (confirmation)",cpar:"Parrain confirmation",civ:"Civilité",prof:"Profession",jour:"Jour de cours"};
 const MDLBL={code:"Code / reçu",mat:"Matricule",pid:"Matricule permanent",annee:"Année KT",statut:"Statut",decision:"Décision",recu:"Reçu",res:"Résultat",deb:"Début animation NDI",c1:"Contact 1",c2:"Contact 2",bureau:"Bureau",fonction:"Fonction",nom:"Nom",prenom:"Prénoms"};
 let MDCUR=null,MDPAGE=0,MDROWS=[],MDCOLS=[];
 function mdInit(){const box=$("md_cards");box.innerHTML="";MDT.forEach(t=>{const c=document.createElement("div");c.className="mc";c.style.setProperty("--cc",t[3]);c.innerHTML='<h3></h3><div class="n"></div><div class="s"></div><button type="button">Ouvrir la table</button>';
-  c.querySelector("h3").textContent=t[1];c.querySelector(".n").textContent=t[4]().length;c.querySelector(".s").textContent=t[2];c.querySelector("button").onclick=()=>mdOpen(t);box.appendChild(c)})}
+  c.querySelector("h3").textContent=t[1];c.querySelector(".n").textContent=t[4]().length;c.querySelector(".s").textContent=t[2];c.querySelector("button").onclick=()=>mdOpen(t);box.appendChild(c)});
+  if(estPrinc()&&window.KTAPI&&KTAPI.donneesHist){const c=document.createElement("div");c.className="mc";c.style.setProperty("--cc","#1d2433");c.innerHTML='<h3>HISTORIQUE D\'ACTION SUR LES TABLES</h3><div class="n">…</div><div class="s">Qui a ajouté, modifié ou supprimé, quand, et la valeur d\'avant.</div><button type="button">Voir l\'historique</button>';c.querySelector("button").onclick=mhOpen;box.appendChild(c);KTAPI.donneesHist({}).then(r=>c.querySelector(".n").textContent=r.total).catch(()=>c.querySelector(".n").textContent="—")}}
 function mdCols(t,rows){const order=[],seen=new Set(),add=k=>{if(!seen.has(k)&&!MDSKIP.has(k)&&!k.startsWith("__")){seen.add(k);order.push(k)}};
   ["mat","pid","code","annee","statut","decision"].forEach(k=>{if(rows.some(d=>k in d))add(k)});if(t[5])t[5].forEach(f=>add(f[0]));
   rows.slice(0,3000).forEach(d=>Object.keys(d).forEach(k=>{const v=d[k];if(v===null||typeof v!=="object")add(k)}));
-  const lb={};if(t[5])t[5].forEach(f=>lb[f[0]]=f[1]);return order.map(k=>[k,(lb[k]||MDLBL[k]||k).toUpperCase()])}
+  const lb={};if(t[5])t[5].forEach(f=>lb[f[0]]=f[1]);return order.map(k=>[k,(t[5]===F&&MDPAR[k]||lb[k]||MDLBL[k]||k).toUpperCase()])}
 function mdOpen(t){MDCUR=t;MDPAGE=0;$("mg_q").value="";const rows=t[4]();MDCOLS=mdCols(t,rows);$("mg_t").textContent="Table "+t[1];$("mgrid").hidden=false;document.body.style.overflow="hidden";mdRender();setTimeout(()=>$("mg_q").focus(),50)}
 function mdClose(){$("mgrid").hidden=true;document.body.style.overflow="";MDCUR=null;mdInit()}
-const mdId=(t,d)=>t[0]==="sac"?d.__k:(d.mat||d.pid||d.code||d.id||(d.nom?d.nom+" "+(d.prenom||""):"?"))+(d.annee?" ("+d.annee+")":"");
+const mdId=(t,d,k)=>t[0]==="sac"?k||MDK.get(d):(d.mat||d.pid||d.code||d.id||(d.nom?d.nom+" "+(d.prenom||""):"?"))+(d.annee?" ("+d.annee+")":"");
 function mdRender(){const t=MDCUR,q=sansAcc($("mg_q").value.trim()),all=t[4]();
   MDROWS=q?all.filter(d=>sansAcc(MDCOLS.map(([k])=>d[k]==null?"":String(d[k])).join(" ")).includes(q)):all;
   const sz=100,pages=Math.max(1,Math.ceil(MDROWS.length/sz));if(MDPAGE>=pages)MDPAGE=pages-1;if(MDPAGE<0)MDPAGE=0;
@@ -2201,17 +2226,61 @@ function mdRender(){const t=MDCUR,q=sansAcc($("mg_q").value.trim()),all=t[4]();
   $("mg_pi").textContent="Lignes "+(MDROWS.length?MDPAGE*sz+1:0)+" à "+Math.min((MDPAGE+1)*sz,MDROWS.length)+" — page "+(MDPAGE+1)+" / "+pages;$("mg_p").disabled=MDPAGE<=0;$("mg_n").disabled=MDPAGE>=pages-1;
   const h=$("mg_h");h.innerHTML="";const th0=document.createElement("th");th0.className="rn";th0.textContent="#";h.appendChild(th0);MDCOLS.forEach(([k,l])=>{const th=document.createElement("th");th.textContent=l;th.title=k;h.appendChild(th)});
   const tb=$("mg_b");tb.innerHTML="";MDROWS.slice(MDPAGE*sz,MDPAGE*sz+sz).forEach((d,ri)=>{const tr=document.createElement("tr");const rn=document.createElement("td");rn.className="rn";rn.textContent=MDPAGE*sz+ri+1;tr.appendChild(rn);
-    MDCOLS.forEach(([k,l],ci)=>{const td=document.createElement("td"),inp=document.createElement("input");inp.type="text";inp.dataset.case="keep";const ro=MDRO.has(k)||(t[0]==="sac"&&k==="mat");if(ro){td.className="ro";inp.readOnly=true}
+    const del=document.createElement("button");del.type="button";del.className="mdel";del.title="Supprimer cette ligne";del.setAttribute("aria-label","Supprimer la ligne "+mdId(t,d));del.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';del.onclick=()=>mdDel(t,d);rn.appendChild(del);
+    MDCOLS.forEach(([k,l],ci)=>{const td=document.createElement("td"),inp=document.createElement("input");inp.type="text";inp.dataset.case="keep";const ro=MDRO.has(k)||(t[0]==="sac"&&k==="mat")||(k==="statut"&&MDKT.includes(t[0]))||(d[k]!==null&&typeof d[k]==="object");if(ro){td.className="ro";inp.readOnly=true}
       inp.value=d[k]==null?"":String(d[k]);inp.dataset.r=ri;inp.dataset.c=ci;
       inp.onkeydown=e=>{if(e.key==="Enter"||e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const nx=tb.querySelector('input[data-r="'+(ri+(e.key==="ArrowUp"?-1:1))+'"][data-c="'+ci+'"]');inp.blur();if(nx)nx.focus()}if(e.key==="Escape"){inp.value=d[k]==null?"":String(d[k]);inp.blur()}};
       inp.onchange=()=>mdSet(t,d,k,l,inp,td);td.appendChild(inp);tr.appendChild(td)});tb.appendChild(tr)})}
 async function mdSet(t,d,k,l,inp,td){const old=d[k]==null?"":String(d[k]);let nv=inp.value.trim();if(nv===old)return;
   if(!await askV("Table "+t[1]+" — "+mdId(t,d)+" — "+l+" : « "+old+" » devient « "+nv+" »."+(["mat","pid","code"].includes(k)?" Attention : modifier cet identifiant peut casser les liens avec les autres tables.":""))){inp.value=old;return}
-  if(typeof d[k]==="number"&&nv!==""&&!isNaN(+nv))nv=+nv;
-  d[k]=nv;if(d.imp&&t[0]==="hins"){const ik=impKey(d);DB.impEdits[ik]=Object.assign(DB.impEdits[ik]||{},{[k]:nv})}
-  d.modif=new Date().toISOString();
-  log("Modification données — table "+t[1]+" — "+mdId(t,d)+" — "+l+" : « "+old+" » → « "+nv+" »",d.mat||d.pid||d.code||"");
+  try{await KTAPI.donnees({action:"modifier",t:MDTAB[t[0]],id:mdKey(t,d),champ:k,avant:old,valeur:nv},DB)}catch(e){inp.value=old;await infoMsg(e.message,false);return}
+  inp.value=d[k]==null?"":String(d[k]);
   td.classList.add("ok");setTimeout(()=>td.classList.remove("ok"),1600);await infoMsg("Modification réussie")}
+const mdKey=(t,d)=>t[0]==="sac"?MDK.get(d):d._id;
+// Colonnes proposées pour une nouvelle ligne : [clé, libellé, type, choix, obligatoire, aide]
+function mdChamps(t){const o=t[0],K=MDKT.includes(o),auto="Laissez vide : attribué automatiquement.",an=["annee","Année","t","",1,"Exemple : "+ANNEE];
+  const FF=(L,sauf)=>L.filter(f=>!sauf.includes(f[0])).map(f=>[f[0],MDPAR[f[0]]||f[1].replace(/ \(.*\)$/,""),f[2],f[3],["nom","prenom","cat",o==="anim"?"c1":"niv"].includes(f[0])]);
+  if(K)return [["mat","Matricule","t","",0,auto],an,...FF(F,["annee"]),["decision","Décision","t",""],["recu","Reçu","t",""]];
+  if(o==="anim")return [["code","Code","t","",0,auto],an,...FF(FA,["annee"])];
+  if(o==="bur")return [an,["bureau","Bureau","t","",1],["nom","Nom et prénoms","t","",1],["c1","Contact","t",""],["fonction","Fonction","t","",1]];
+  const L=o==="fc"?FCK.filter(k=>k!=="annee"):SACF.filter(k=>k!=="annee");
+  return [...(o==="sac"?[["mat","Matricule","t","",0,"S'il est connu."]]:[]),an,...L.map(k=>[k,MDSACL[k]||MDLBL[k]||k,["dn","bdate","cdate","comdate"].includes(k)?"d":k==="statut"?"s":"t",k==="statut"?FCST.join(";"):"",["nom","prenom"].includes(k)])]}
+let MDADD=null;
+function mdAddOpen(){const t=MDCUR;MDADD={t,L:mdChamps(t)};$("ma_t").textContent="Ajouter une ligne — table "+t[1];$("ma_e").textContent="";$("ma_ok").hidden=false;$("ma_no").textContent="Annuler";const b=$("ma_b");b.innerHTML="";
+  MDADD.L.forEach(([k,l,ty,ch,ob,aide])=>{const w=document.createElement("div"),lb=document.createElement("label");lb.textContent=l+(ob?" *":"");let e;
+    if(ty==="s"||ty==="p"||ty==="o"){e=document.createElement("select");["",...(ty==="p"?DB.cfg.prof||[]:ch.split(";"))].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v||"—";e.appendChild(o)})}
+    else{e=document.createElement("input");e.type=ty==="d"?"date":"text"}
+    e.id="mdn_"+k;lb.htmlFor=e.id;w.append(lb,e);if(aide){const s=document.createElement("small");s.textContent=aide;w.appendChild(s)}b.appendChild(w)});
+  if(["ins","pre","anim"].includes(t[0]))$("mdn_annee").value=ANNEE;$("madd").hidden=false;b.querySelector("input").focus()}
+function mdAddClose(){$("madd").hidden=true;MDADD=null}
+async function mdAddSave(){const {t,L}=MDADD,v={},E=$("ma_e");E.textContent="";L.forEach(([k])=>{const x=$("mdn_"+k).value.trim();if(x)v[k]=x});
+  const m=L.filter(([k,,,,ob])=>ob&&!v[k]);if(m.length){E.textContent="Champs obligatoires : "+m.map(x=>x[1]).join(", ");$("mdn_"+m[0][0]).focus();return}
+  if(!/^\d{4}-\d{4}$/.test(v.annee)){E.textContent="Année invalide : écrivez-la comme "+ANNEE+".";$("mdn_annee").focus();return}
+  if(!await askV("Ajout dans la table "+t[1]+" : "+v.nom+" "+(v.prenom||"")+" ("+v.annee+"). Votre nom sera gardé dans l'historique."))return;
+  $("ma_ok").disabled=true;try{if(MDKT.includes(t[0])&&!v.mat){v.mat=KTAPI.alloc("mat",{cat:v.cat,annee:v.annee});$("mdn_mat").value=v.mat}if(t[0]==="anim"&&!v.code){v.code=KTAPI.alloc("anim");$("mdn_code").value=v.code}
+    const r=await KTAPI.donnees({action:"ajouter",t:MDTAB[t[0]],valeurs:v},DB),d=r.lignes[0].d,s=mdId(t,t[0]==="sac"?DB.sac[r.lignes[0].id]:d,r.lignes[0].id);
+    mdAddClose();MDCOLS=mdCols(t,t[4]());$("mg_q").value=(v.mat||v.code||v.nom);MDPAGE=0;mdRender();await infoMsg("Ligne ajoutée : "+s)}
+  catch(e){E.textContent=e.message}finally{$("ma_ok").disabled=false}}
+async function mdDel(t,d){const nom=((d.nom||"")+" "+(d.prenom||"")).trim();
+  if(!await askV("Suppression dans la table "+t[1]+" : "+mdId(t,d)+(nom?" — "+nom:"")+"."+(t[0]==="ins"?" Sa pré-inscription de la même année est supprimée aussi.":"")+" Votre nom et une copie de la ligne seront gardés dans l'historique."))return;
+  try{await KTAPI.donnees({action:"supprimer",t:MDTAB[t[0]],id:mdKey(t,d)},DB);mdRender();await infoMsg("Suppression réussie")}catch(e){await infoMsg(e.message,false)}}
+// Historique d'action sur les tables (compte principal, lecture seule)
+let MHP=0,MHT=null,MHN=0;const mhLbl=t=>{const k=Object.keys(MDTAB).find(x=>MDTAB[x]===t),m=MDT.find(x=>x[0]===k);return m?m[1]:t};
+function mhOpen(){MHP=0;$("mh_q").value="";$("mh_a").value="";const s=$("mh_t");s.innerHTML='<option value="">Toutes les tables</option>';MDT.forEach(t=>{const o=document.createElement("option");o.value=MDTAB[t[0]];o.textContent=t[1];s.appendChild(o)});$("mhist").hidden=false;document.body.style.overflow="hidden";mhRender()}
+function mhClose(){$("mhist").hidden=true;document.body.style.overflow="";mdInit()}
+async function mhRender(){const n=++MHN,b=$("mh_b");$("mh_i").textContent="Chargement…";let r;try{r=await KTAPI.donneesHist({page:MHP,q:$("mh_q").value.trim(),action:$("mh_a").value,table:$("mh_t").value})}catch(e){if(n===MHN){b.innerHTML="";$("mh_i").textContent=e.message}return}
+  if(n!==MHN)return;b.innerHTML="";$("mh_i").textContent=r.total?r.total+" action(s), la plus récente en premier. Cet historique ne peut être ni modifié ni effacé depuis l'application.":"Aucune action enregistrée"+($("mh_q").value||$("mh_a").value||$("mh_t").value?" pour cette recherche.":" pour le moment.");
+  r.lignes.forEach(x=>{const tr=document.createElement("tr");[[x.quand],[x.auteur+(x.nom_auteur&&x.nom_auteur.toUpperCase()!==x.auteur?" — "+x.nom_auteur:"")+(x.groupe?" ("+x.groupe+")":"")],[x.action,"ac "+x.action],[mhLbl(x.table_modifiee)],[x.matricule],[x.personne],[x.annee],[x.colonne?mhCol(x.table_modifiee,x.colonne):""],[x.action==="MODIFICATION"?x.avant||"(vide)":x.avant,"lg"],[x.action==="MODIFICATION"?x.apres||"(vide)":x.apres,"lg"]].forEach(([v,c])=>{const td=document.createElement("td");td.textContent=v||"";if(c)td.className=c;tr.appendChild(td)});
+    const td=document.createElement("td"),v=document.createElement("button");v.type="button";v.className="voir";v.textContent=x.action==="MODIFICATION"?"Ligne avant":"Voir la ligne";v.onclick=()=>mhVoir(x);td.appendChild(v);tr.appendChild(td);b.appendChild(tr)});
+  const p=Math.max(1,Math.ceil(r.total/r.parPage));$("mh_pi").textContent="Page "+(MHP+1)+" / "+p;$("mh_p").disabled=MHP<=0;$("mh_n").disabled=MHP>=p-1}
+function mhCol(tab,k){const t=tab==="animateur"?FA:F,f=/inscription|animateur/.test(tab)&&t.find(x=>x[0]===k);return f?tab!=="animateur"&&MDPAR[k]||f[1]:MDLBL[k]||MDSACL[k]||k}
+async function mhVoir(x){let r;try{r=await KTAPI.donneesHist({ligne:x.id})}catch(e){return infoMsg(e.message,false)}
+  $("ma_t").textContent=(x.action==="MODIFICATION"?"Ligne avant la modification":x.action==="AJOUT"?"Ligne ajoutée":"Ligne supprimée")+" — "+x.quand+" — "+x.auteur;$("ma_e").textContent="";$("ma_ok").hidden=true;$("ma_no").textContent="Fermer";const dl=document.createElement("dl"),d=r.ligne||{};
+  Object.keys(d).forEach(k=>{if(k.startsWith("_")||d[k]===""||d[k]===null||typeof d[k]==="object")return;const a=document.createElement("dt"),b=document.createElement("dd");a.textContent=mhCol(x.table_modifiee,k);if(k==="photo"&&/^data:image\/(png|jpeg|webp);base64,/.test(d[k])){const i=document.createElement("img");i.src=d[k];i.alt="Photo";i.style.height="90px";b.appendChild(i)}else b.textContent=d[k];dl.append(a,b)});
+  $("ma_b").replaceChildren(dl);$("madd").hidden=false;$("ma_no").focus()}
+$("ma_no").onclick=mdAddClose;$("ma_ok").onclick=mdAddSave;$("mg_add").onclick=mdAddOpen;$("mh_x").onclick=mhClose;$("mh_p").onclick=()=>{MHP--;mhRender()};$("mh_n").onclick=()=>{MHP++;mhRender()};$("mh_a").onchange=$("mh_t").onchange=()=>{MHP=0;mhRender()};
+$("mh_q").oninput=()=>{MHP=0;clearTimeout(MHT);MHT=setTimeout(mhRender,300)};
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!$("cfm").hidden)return;if(!$("madd").hidden){e.stopImmediatePropagation();mdAddClose()}else if(!$("mhist").hidden)mhClose()},true);
 $("mg_x").onclick=mdClose;$("mg_q").oninput=()=>{MDPAGE=0;mdRender()};$("mg_p").onclick=()=>{MDPAGE--;mdRender()};$("mg_n").onclick=()=>{MDPAGE++;mdRender()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mgrid").hidden&&document.activeElement.tagName!=="INPUT")mdClose()});
 // Téléchargement direct en PDF (flèche ⬇ à côté de chaque bouton d'impression)

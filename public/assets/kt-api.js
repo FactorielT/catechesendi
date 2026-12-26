@@ -145,6 +145,23 @@
     paiements: function (ref) { return ref ? post("paiements", { ref: ref }) : fetch(API + "paiements", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error); return j; }); },
     // vérification de l'inscription de l'année en cours : {mat, dn} ou {nom, pre, dn, lieu}
     pubVerif: function (o) { return xhr("POST", "public.php?action=verif", o); },
+    // rubrique « Modification des données » : le serveur fait l'action et écrit sa trace, puis l'écran reprend ce qui est dans la base
+    donnees: function (o, DB) {
+      return post("donnees", o).then(function (r) {
+        var L = { inscription: DB.r, preinscription: DB.r, historique_inscription: DB.arch.ins, historique_preinscription: DB.arch.pre, animateur: DB.anim, formation_continue: DB.fc, bureau_membre: DB.bur };
+        function vu(t, id, j) { (L[t] === DB.r ? ["inscription", "preinscription"] : [t]).forEach(function (x) { var k = x + "|" + id; if (j === null) SNAP.delete(k); else if (x !== "inscription" || JSON.parse(j).statut === "ins") SNAP.set(k, j); }); }
+        (r.lignes || []).forEach(function (l) {
+          var n = l.t === "sacrement" ? l.d.v : l.d, d = l.t === "sacrement" ? DB.sac[l.id] : L[l.t].find(function (x) { return x._id === l.id; });
+          if (d) { Object.keys(d).forEach(function (k) { if (!(k in n)) delete d[k]; }); Object.assign(d, n); } else { d = n; if (l.t === "sacrement") DB.sac[l.id] = d; else L[l.t].push(d); }
+          vu(l.t, l.id, JSON.stringify(l.t === "sacrement" ? { k: l.id, v: d } : d));
+        });
+        (r.supprimees || []).forEach(function (l) { if (l.t === "sacrement") delete DB.sac[l.id]; else { var A = L[l.t], i = A.findIndex(function (x) { return x._id === l.id; }); if (i >= 0) A.splice(i, 1); } vu(l.t, l.id, null); });
+        (r.corrections || []).forEach(function (c) { var fx = DB.idfix && DB.idfix[c.id]; if (fx) { fx[c.champ] = ""; SNAP.set("correction_identite|" + c.id, JSON.stringify({ k: c.id, v: fx })); } });
+        if (r.impEdits && DB.impEdits && DB.impEdits[r.impEdits.cle]) { delete DB.impEdits[r.impEdits.cle][r.impEdits.champ]; SNAP.set("parametres|impEdits", JSON.stringify({ v: DB.impEdits })); }
+        return r;
+      });
+    },
+    donneesHist: function (o) { return fetch(API + "donnees?" + new URLSearchParams(o || {}), { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error); return j; }); },
     pubAnimateurs: function (q, DB) {
       var r = xhr("POST", "public.php?action=animateurs", { q: q }); if (!r.ok) return;
       var mine = (DB.anim || []).filter(function (d) { return !SNAP.has("animateur|" + d._id); });

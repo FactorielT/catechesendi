@@ -140,6 +140,7 @@ const route = (name, handler) => app.all(["/api/" + name, "/api/" + name + ".php
 });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PAIE = require("./paiement")({ app, pool, tx, upsert, getParam, HttpError });
+const DONNEES = require("./donnees")({ route, pool, tx, upsert, getParam, saveParam, HttpError, needUser, estPrincipal });
 // ---------- preuve d'identité exigée des visiteurs avant de lire ou de modifier un dossier existant
 const ISO = /^\d{4}-\d{2}-\d{2}$/, DOSSIER = ["historique_inscription", "inscription", "preinscription"];
 async function dossier(db, mat, sauf = "") {
@@ -199,7 +200,7 @@ route("state", async (req, res) => {
     parts.push(JSON.stringify(t) + ":" + list(rows));
   }
   const pr = (await pool.query("SELECT cle,valeur FROM parametres")).rows.map(r => { let v = null; try { const j = JSON.parse(r.valeur); v = j && "v" in j ? j.v : null; } catch (e) {} return JSON.stringify(r.cle) + ":" + enc(v); });
-  res.type("application/json").send('{"ok":true,"tables":{' + parts.join(",") + '},"params":{' + pr.join(",") + '},"paiement":' + enc(PAIE.infoPublique()) + ',"user":' + enc(Object.assign({}, u, { principal: princ })) + "}");
+  res.type("application/json").send('{"ok":true,"tables":{' + parts.join(",") + '},"params":{' + pr.join(",") + '},"paiement":' + enc(PAIE.infoPublique()) + ',"user":' + enc(Object.assign({}, u, { principal: princ, donnees: await DONNEES.peut(pool, u) })) + "}");
 });
 // ---------- enregistrement des modifications
 route("sync", async (req, res) => {
@@ -428,7 +429,7 @@ app.use((req, res) => res.status(404).sendFile(path.join(__dirname, "public", "i
 
 const PORT = +(process.env.PORT || 3000);
 if (require.main === module) {
-  pool.query("SELECT 1").then(() => PAIE.preparer().catch(e => console.error("Table des paiements : " + e.message))).then(() => { setInterval(() => PAIE.relancer().catch(e => console.error("Relance des paiements : " + e.message)), 5 * 60000).unref(); app.listen(PORT, () => console.log("CATECHESENDI démarré sur le port " + PORT)); })
+  pool.query("SELECT 1").then(() => PAIE.preparer().catch(e => console.error("Table des paiements : " + e.message))).then(() => DONNEES.preparer().catch(e => console.error("Table de l'historique des actions : " + e.message))).then(() => { setInterval(() => PAIE.relancer().catch(e => console.error("Relance des paiements : " + e.message)), 5 * 60000).unref(); app.listen(PORT, () => console.log("CATECHESENDI démarré sur le port " + PORT)); })
     .catch(e => { console.error("Connexion à PostgreSQL impossible : vérifiez le fichier .env (" + e.message + ")"); process.exit(1); });
 }
 module.exports = app;
