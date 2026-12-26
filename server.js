@@ -423,7 +423,7 @@ route("paiements", async (req, res) => {
 });
 app.use("/api", (req, res) => res.status(404).json({ ok: false, error: "Adresse inconnue" }));
 // ---------- site et application (fichiers statiques)
-app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"], maxAge: "1h", setHeaders: (res, p) => { if (p.endsWith(".html")) res.set("Cache-Control", "no-cache"); } }));
+app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"], maxAge: "1h", setHeaders: (res, p) => { if (p.endsWith(".html")) res.set("Cache-Control", "no-cache"); else if (/[\\/]assets[\\/]img[\\/]/.test(p)) res.set("Cache-Control", "public, max-age=2592000, immutable"); } }));
 app.use((req, res) => res.status(404).sendFile(path.join(__dirname, "public", "index.html")));
 
 const PORT = +(process.env.PORT || 3000);
