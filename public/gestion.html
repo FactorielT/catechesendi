@@ -2512,6 +2512,7 @@ function ancFind(){if(VER)return verFind();$("qlk").hidden=true;const src=()=>[.
   // même personne (nom, prénoms, date de naissance) avec plusieurs matricules dans l'historique : on regroupe et on garde la dernière année
   {const M=new Map();P.forEach(h=>{const d=h[0],k=d.dn?sansAcc(d.nom+d.prenom).replace(/[^A-Z]/g,"")+"|"+d.dn:"#"+(d.pid||d.code);M.set(k,(M.get(k)||[]).concat(h))});
    P=[...M.values()].map(h=>h.sort((x,y)=>(y.annee||"").localeCompare(x.annee||""))).filter(h=>visible(h[0]))}
+  if(!P.length&&parMat){$("ea").textContent="Le matricule « "+cleanC($("qa").value)+" » existe, mais il ne relève pas de votre catégorie ou de votre niveau. Adressez-vous à un administrateur ou à un opérateur.";return}
   if(!P.length){$("ea").textContent="Aucun résultat. Le nom, la date et le lieu de naissance doivent être identiques à ceux de l'inscription précédente. Pour les prénoms : un seul suffit si la personne en a 1 ou 2 ; il en faut au moins deux si elle en a 3 ou plus.";return}
   if(P.length===1)return ancLoad(P[0]);
   $("acnt").textContent=P.length+" anciens trouvés : choisissez le bon";const tb=$("atb");tb.innerHTML="";
