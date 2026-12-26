@@ -118,6 +118,7 @@
         st = xhr("GET", "state.php");
         if (!st.ok) { location.replace("connexion.html"); throw new Error(st.error || "Connexion requise"); }
       }
+      window.KT_PAIE = st.paiement || {};
       var P = st.params || {};
       if (P.ktsite) setLS("ktsite", JSON.stringify(P.ktsite)); else { try { localStorage.removeItem("ktsite"); } catch (e) {} }
       var DB = build(st); DBREF = DB; snapshot(DB); window.KT_SERVER_USER = st.user || null;
@@ -139,6 +140,9 @@
     },
     // fiche déjà pré-inscrite : mise à jour des informations personnelles seulement (contrôlée par le serveur)
     pubMaj: function (o) { return post("public.php?action=maj", o); },
+    // paiement Mobile Money : le serveur crée la demande et renvoie la page du fournisseur
+    pubPayer: function (o) { return post("public.php?action=payer", o); },
+    paiements: function (ref) { return ref ? post("paiements", { ref: ref }) : fetch(API + "paiements", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error); return j; }); },
     // vérification de l'inscription de l'année en cours : {mat, dn} ou {nom, pre, dn, lieu}
     pubVerif: function (o) { return xhr("POST", "public.php?action=verif", o); },
     pubAnimateurs: function (q, DB) {

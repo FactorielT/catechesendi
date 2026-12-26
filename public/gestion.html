@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="light" style="color-scheme:light">
 <head>
 <script>window.KT_HOSTED=true</script>
-<script src="assets/kt-api.js?v=6"></script>
+<script src="assets/kt-api.js?v=7"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Catéchèse NDI</title>
@@ -382,13 +382,15 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
     <label>Mode de paiement proposé aux catéchumènes (un seul actif, l'autre est grisé dans le formulaire)</label>
     <div class="popts" style="margin-bottom:6px">
       <label class="popt"><input type="radio" name="cfgmode" value="paroisse"><span><b>Paiement sur la paroisse</b><small>Avec l'équipe de catéchèse, lors de l'inscription définitive.</small></span></label>
-      <label class="popt"><input type="radio" name="cfgmode" value="mobile"><span><b>Paiement par Mobile Money</b><small>Débit direct sur le compte Mobile Money du catéchumène.</small></span></label>
+      <label class="popt"><input type="radio" name="cfgmode" value="mobile"><span><b>Paiement par Mobile Money</b><small>Paiement en ligne. Proposé seulement si un fournisseur est relié (voir plus bas).</small></span></label>
     </div>
     <h3>Opérateurs Mobile Money acceptés</h3><div class="row" id="cfgops"></div>
-    <h3>Montant de l'inscription (FCFA)</h3>
-    <p class="muted" style="margin:0 0 8px">Fixé chaque année par le Curé, identique pour toutes les catégories (enfants, jeunes, adultes).</p>
-    <div class="grid"><div><label for="fmt1">Montant pour l'année en cours</label><input id="fmt1" type="number" min="0" step="100" placeholder="5000"></div></div>
+    <h3>Montant de l'inscription par catégorie (FCFA)</h3>
+    <p class="muted" style="margin:0 0 8px">Fixé chaque année par le Curé. Un montant différent peut être donné à chaque catégorie.</p>
+    <div class="grid"><div><label for="fmtE">Enfant</label><input id="fmtE" type="number" min="0" step="5" inputmode="numeric" placeholder="5000"></div><div><label for="fmtJ">Jeune</label><input id="fmtJ" type="number" min="0" step="5" inputmode="numeric" placeholder="5000"></div><div><label for="fmtA">Adulte</label><input id="fmtA" type="number" min="0" step="5" inputmode="numeric" placeholder="5000"></div></div>
     <div class="row" style="margin-top:14px;align-items:center"><button class="btn" id="psv">Enregistrer</button><span id="pmsg"></span></div>
+    <h3 style="margin-top:26px">Fournisseur de paiement en ligne</h3><div id="pfour" class="pfour">Chargement…</div>
+    <h3>Paiements en ligne</h3><div class="row" style="margin-bottom:8px"><button type="button" class="btn sec" id="pact">Actualiser la liste</button><span id="ptot" class="muted"></span></div><div class="tw" style="background:#fff;border-radius:10px"><table><thead><tr><th>Date</th><th>Matricule</th><th>Nom</th><th>Catégorie</th><th>Montant</th><th>Opérateur</th><th>État</th><th>Détail</th><th></th></tr></thead><tbody id="ptb"></tbody></table></div>
   </div>
 </section>
 
@@ -427,7 +429,7 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
     </div>
     <div class="qtip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500 2.500 20h19z"/><path d="M12 10v4M12 17v.01"/></svg><div><p><b>Recopiez vos informations exactement</b> comme sur l'extrait d'acte de naissance ou la CNI : toute information fantaisiste ne donnera pas de résultat.</p><p>Une erreur dans votre ancienne fiche ? Vous pourrez la corriger à l'étape 2 : elle sera mise à jour sur toutes vos fiches.</p></div></div>
     <div id="alist" hidden><h3 id="acnt"></h3><div class="tw" style="background:#fff;border-radius:10px;margin-bottom:10px"><table><thead><tr><th>Nom et prénoms</th><th>Dernier matricule</th><th>Dernière année</th><th>Catégorie</th><th>Niveau</th><th>Décision</th><th>Années</th><th></th></tr></thead><tbody id="atb"></tbody></table></div></div>
-    <div id="wa" hidden><button type="button" class="qback" id="qback">← Modifier ma recherche</button><div class="dupbox"><p id="duptx" role="status"></p><button type="button" class="btn dupbtn" id="a_dup">Rééditer ma fiche (duplicata)</button></div><div class="arow"><div class="code" id="ca"></div><div class="phres"><div class="phsum"><div class="pv" id="aspv" role="img" aria-label="Pas de photo">Pas de photo</div><button type="button" id="asbt">Ajouter une photo</button></div><div class="ares" id="ares" aria-live="polite"></div></div></div><div id="fa"></div><div id="payA"></div><p class="err" id="ea2" style="text-align:center"></p><button class="btn rouge" id="va">VALIDER</button><div class="dupact"><button type="button" class="btn" id="a_dsave">Enregistrer mes modifications</button><button type="button" class="btn sec" id="a_dup2">Rééditer ma fiche sans modification</button></div></div></div>
+    <div id="wa" hidden><button type="button" class="qback" id="qback">← Modifier ma recherche</button><div class="dupbox"><p id="duptx" role="status"></p><button type="button" class="btn dupbtn" id="a_dup">Rééditer ma fiche (duplicata)</button><button type="button" class="btn dupbtn paynow" id="a_pay" hidden>Payer maintenant</button></div><div class="arow"><div class="code" id="ca"></div><div class="phres"><div class="phsum"><div class="pv" id="aspv" role="img" aria-label="Pas de photo">Pas de photo</div><button type="button" id="asbt">Ajouter une photo</button></div><div class="ares" id="ares" aria-live="polite"></div></div></div><div id="fa"></div><div id="payA"></div><p class="err" id="ea2" style="text-align:center"></p><button class="btn rouge" id="va">VALIDER</button><div class="dupact"><button type="button" class="btn" id="a_dsave">Enregistrer mes modifications</button><button type="button" class="btn sec" id="a_dup2">Rééditer ma fiche sans modification</button></div></div></div>
 </section>
 
 <section id="ins" hidden>
@@ -1117,7 +1119,16 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
 #pa.verm .dupbox{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin:0 0 16px;padding:18px 20px;border-radius:16px;background:#e9f7ef;border:1px solid #b5dfc6}
 #pa.verm .dupbox p b{color:#17633d}#pa.verm.att .dupbox{background:#fff6e2;border-color:#efd49a}#pa.verm.att .dupbox p b{color:#7a4b00}
 #pa.verm .code{background:#17633d}#pa.verm .code::before{content:"Inscription validée · matricule"}#pa.verm.att .code{background:#8a5600}#pa.verm.att .code::before{content:"Inscription en attente · matricule"}
+.paynow{background:var(--ok)!important}#pa .paynow:hover{background:#17633d!important}
 .dupbox a{color:var(--pr);font-weight:700}
+/* --- Paiement --- */
+.ptar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px;padding:0;list-style:none}.ptar li{flex:1 1 120px;padding:10px 14px;border:1.5px solid #cfd9e6;border-radius:11px;background:#fff;color:#45506a;font-size:.9rem}.ptar b{display:block;color:var(--tx);font-size:1.05rem}.ptar li.on{border-color:var(--pr);background:#f3f5ff}.ptar li.on b{color:var(--pr)}
+#paym .card{border-radius:18px;padding:26px 22px;max-width:460px;max-height:calc(100dvh - 32px);overflow:auto}#paym .mont{font:800 1.7rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--pr);margin:4px 0 16px}
+#paym .ops{justify-content:center;margin:0 0 14px}#paym label{display:block;text-align:left;font-weight:700;margin:0 0 6px;color:var(--tx)}#paym input{width:100%;min-height:48px;border:1.5px solid #9fb1c4;border-radius:11px;font-size:1.05rem;background:#fff}
+#paym .pact{display:grid;gap:10px;margin-top:16px}#paym .pact .btn{min-height:50px;border-radius:11px;font-weight:700}#paym .err{margin:10px 0 0;text-align:left}
+.ptest{display:block;margin:0 0 12px;padding:8px 12px;border-radius:10px;background:#fff6e2;border:1px solid #efd49a;color:#7a4b00;font-weight:700;font-size:.88rem}
+.pfour{padding:14px 16px;border-radius:12px;background:#fff;border:1px solid #cfe6eb;margin:0 0 8px;line-height:1.55}.pfour.ok{background:#e9f7ef;border-color:#b5dfc6}.pfour.ko{background:#fff6e2;border-color:#efd49a}.pfour code{word-break:break-all;background:rgba(0,0,0,.05);padding:1px 6px;border-radius:5px}
+.petat{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:700;font-size:.82rem;background:#eceff4;color:#45506a;white-space:nowrap}.petat.ok{background:#e0f3e8;color:#17633d}.petat.att{background:#fff0d1;color:#7a4b00}.petat.ko{background:#fdeeec;color:#96281b}
 /* --- Photo : prendre / ajouter --- */
 .phb{display:flex;flex-wrap:wrap;gap:8px}
 .phb button,#phdlg .pho{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 15px;border:1.5px solid var(--pr);border-radius:11px;background:#fff;color:var(--pr);font:600 .95rem system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
@@ -1426,7 +1437,8 @@ function restoreYear(id){let n=0;["pre","ins"].forEach(k=>{DB.arch[k]=DB.arch[k]
 const DECS=["ADMIS(E)","AJOURNÉ(E)","REDOUBLE","ABANDON","REFUSÉ(E)","EXCLU(E)","INCONNU(E)","TRANSFERT","NON INSCRIT"];
 const DECC={"ADMIS(E)":"#1f7a4d","AJOURNÉ(E)":"#b26a00","REDOUBLE":"#b26a00","ABANDON":"#667085","REFUSÉ(E)":"#c0392b","EXCLU(E)":"#c0392b","INCONNU(E)":"#667085","TRANSFERT":"#667085","NON INSCRIT":"#667085"};
 const DECWARN=["ABANDON","REFUSÉ(E)","EXCLU(E)","INCONNU(E)","TRANSFERT","NON INSCRIT"];
-const PH={};const SELOP={};const FMAP={},SMAP={};
+const CATP=[["ENFANT","Enfant"],["JEUNE","Jeune"],["ADULTE","Adulte"]];
+const PH={};const FMAP={},SMAP={};
 const SECA={i:"Identité de l'animateur(trice)",e:"Engagement catéchétique",s:"Sacrements et situation matrimoniale"};
 const MAR="sm=Mariage";
 const YRS=(()=>{const y=new Date().getFullYear()+1,a=[];for(let i=y;i>=1980;i--)a.push((i-1)+"-"+i);return a.join(";")})();
@@ -1539,11 +1551,11 @@ function recap(d){
     [["Type d'inscrit",d.ins.type],["Mode d'inscription",d.ins.auto?"Automatique (paiement "+d.ins.auto+")":"Par l'équipe de catéchèse"],["Décision",d.decision||"—"],["Année antérieure",d.ins.ant],["Date d'inscription",d.ins.date]].forEach(([l,v])=>{const a=document.createElement("dt"),b=document.createElement("dd");a.textContent=l;b.textContent=v||"";x.append(a,b)});f.appendChild(x)}
   if(d.pay){const h=document.createElement("h3");h.textContent="Paiement des frais";f.appendChild(h);const x=document.createElement("dl");
     const P=d.pay,rows=[["Mode de paiement",P.mode==="mobile"?"Mobile Money":"Sur la paroisse (équipe de catéchèse)"],["Montant",P.montant?fmt(P.montant):"—"],["Statut",payLbl(d)]];
-    if(P.mode==="mobile")rows.push(["Opérateur",P.op],["Numéro débité",P.num],["Référence",P.ref],["Date du paiement",P.date]);
+    if(P.mode==="mobile"&&P.st==="payé")rows.push(["Opérateur",P.op],["Numéro débité",P.num],["Référence",P.ref],["Date du paiement",P.date]);
     else if(P.date)rows.push(["Réglé le",P.date]);
     rows.forEach(([l,v])=>{const a=document.createElement("dt"),b=document.createElement("dd");a.textContent=l;b.textContent=v||"";x.append(a,b)});f.appendChild(x)}
   return f}
-const payLbl=d=>!d.pay?"—":d.pay.st==="payé"?"Payé":"À régler à la paroisse";
+const payLbl=d=>!d.pay?"—":d.pay.st==="payé"?"Payé":d.pay.mode==="mobile"?"Paiement en ligne en attente":"À régler à la paroisse";
 function showFiche(d,dup){window.KTFICHE=d;
   $("fl").src=document.querySelector(".brand img").src;
   $("fyr").textContent=d.annee||ANNEE;$("ft").textContent=d.kind==="anim"?"FICHE D'INSCRIPTION ANIMATEUR(TRICE)":d.statut==="ins"?"FICHE D'INSCRIPTION":"FICHE DE PRÉ-INSCRIPTION";if(dup===true)$("ft").textContent+=" — DUPLICATA";
@@ -2212,8 +2224,9 @@ function ktDlAugment(){document.querySelectorAll("button").forEach(b=>{if(b.data
   const d=document.createElement("button");d.type="button";d.className=b.className+" ktdl";d.textContent="⬇ Télécharger";d.title="Télécharger le document en PDF";d.onclick=()=>{KTDL=ktDlName(b);b.click()};b.after(d)})}
 (function(){const st=document.createElement("style");st.textContent=".ktdlbox{background:#fff;color:#111;font:11px Arial,sans-serif}.ktdlbox table{width:100%;border-collapse:collapse}.ktdlbox th,.ktdlbox td{border:1px solid #999;padding:3px 4px;font-size:9px;text-align:left}.ktdlbox th{background:#1F5FAF;color:#fff}.ktdlbox h2{font:700 14px Arial;margin:0 0 6px}.ktdlbox>p,.ktdlbox>div>p{margin:0 0 6px}.ktdl{margin-left:6px}button.ktdl.lb{background:linear-gradient(#3fbf7f,#1f8a52)!important;color:#fff!important}";document.head.appendChild(st);
   try{ktDlAugment();new MutationObserver(ktDlAugment).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}})();
-// Paramètre : montant unique de l'inscription (fixé chaque année par le Curé)
+// Paramètre : montant de l'inscription par catégorie, DB.cfg.frais (DB.cfg.montant : ancien montant unique, gardé en secours)
 if(DB.cfg&&DB.cfg.montant===undefined)DB.cfg.montant=5000;
+if(DB.cfg&&(!DB.cfg.frais||typeof DB.cfg.frais!=="object"))DB.cfg.frais={};
 // Archivage : une inscription garde sa trace dans l'historique des pré-inscriptions
 function arPreCopy(d,today){if(d.preArch)return;const c=JSON.parse(JSON.stringify(d));delete c._id;c.preCopy=1;c.archive=today;DB.arch.pre.push(c);d.preArch=1}
 const LSTC=["STATUT",d=>d.statut==="ins"?"INSCRIT(E)":"PRÉ-INSCRIT(E)"];const lcols=()=>LMODE==="lpre"?[...LCOLS,LSTC]:LCOLS;
@@ -2364,46 +2377,51 @@ function telFix(){document.querySelectorAll(TELSEL).forEach(e=>{if(e.tagName!=="
 document.addEventListener("input",e=>{const el=e.target;if(el&&el.tagName==="INPUT"&&el.matches(TELSEL)){const v=el.value.replace(/\D/g,"").slice(0,10);if(v!==el.value)el.value=v}},true);
 try{telFix();new MutationObserver(telFix).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 function valid(o,FL){const m=(FL||F).filter(f=>f[5]&&!o[f[0]]).map(f=>f[1]);if(m.length)return "Champs obligatoires : "+m.join(", ");if(o.cat==="ADULTE"&&o.niv==="5ÈME ANNÉE")return "La catégorie ADULTE se termine en 4ème année : le niveau 5ème année n'existe pas pour les adultes.";const b=(FL||F).filter(f=>TELK.includes(f[0])&&o[f[0]]&&String(o[f[0]]).replace(/\D/g,"").length!==10).map(f=>f[1]);return b.length?"Le contact doit comporter exactement 10 chiffres : "+b.join(", "):""}
-function montant(){return +(DB.cfg.montant||0)}
+// Tarif par catégorie (Administration › Paramètres de paiement) ; l'ancien montant unique sert de secours
+function montant(cat){const v=Math.round(+((DB.cfg.frais||{})[cat])||+DB.cfg.montant||0);return cat&&v>0?v:0}
+function PAIE(){return window.KT_PAIE||{}}
+function payMode(){return DB.cfg.mode==="mobile"&&PAIE().actif?"mobile":"paroisse"}
+function payOps(){return (DB.cfg.ops||[]).filter(o=>OPS[o]&&(!PAIE().operateurs||PAIE().operateurs.includes(o)))}
 function updPay(p){p=p||"n_";
-  const box=$(p==="n_"?"payN":"payA");if(!box)return;const m=DB.cfg.mode,cat=$(p+"cat")?$(p+"cat").value:"",amt=montant(cat);
+  const box=$(p==="n_"?"payN":"payA");if(!box)return;const m=payMode(),cat=$(p+"cat")?$(p+"cat").value:"",amt=montant(cat);
   if(!box.dataset.built){box.dataset.built=1;
-    box.innerHTML='<h3>Paiement des frais de catéchèse</h3><p class="pamt">Montant à payer : <b id="'+p+'pam"></b></p><div class="popts"><label class="popt" id="'+p+'po_par"><input type="radio" name="'+p+'pm" value="paroisse"><span><b>Paiement sur la paroisse</b><small>Auprès de l\'équipe de catéchèse : vous êtes pré-inscrit(e), l\'inscription se fait au paiement.</small><em></em></span></label><label class="popt" id="'+p+'po_mm"><input type="radio" name="'+p+'pm" value="mobile"><span><b>Paiement par Mobile Money</b><small>Débit direct en cliquant sur VALIDER : vous êtes pré-inscrit(e) et inscrit(e) aussitôt.</small><em></em></span></label></div><div id="'+p+'mmBox" class="mmBox" hidden><label>Choisissez votre moyen de paiement *</label><div class="ops" id="'+p+'ops"></div><label for="'+p+'mmNum">Numéro Mobile Money à débiter *</label><input id="'+p+'mmNum" inputmode="tel" autocomplete="tel" placeholder="Ex : 0700000000" style="max-width:280px"></div>'}
-  $(p+"pam").textContent=amt?fmt(amt):"montant non encore défini";
-  [[p+"po_par","paroisse"],[p+"po_mm","mobile"]].forEach(([id,v])=>{const l=$(id),i=l.querySelector("input"),on=m===v;i.disabled=!on;i.checked=on;l.classList.toggle("off",!on);l.classList.toggle("sel",on);l.querySelector("em").textContent=on?"":"Option désactivée par l'administration"});
-  $(p+"mmBox").hidden=m!=="mobile";
-  const ob=$(p+"ops"),act=DB.cfg.ops.filter(o=>OPS[o]);if(!act.includes(SELOP[p]))SELOP[p]="";
-  if(ob.dataset.sig!==act.join("|")){ob.dataset.sig=act.join("|");ob.innerHTML="";
-    act.forEach(o=>{const b=document.createElement("button");b.type="button";b.className="op";b.dataset.op=o;b.innerHTML='<i></i><span></span>';b.firstChild.style.background=OPS[o];b.lastChild.textContent=o;b.onclick=()=>{SELOP[p]=o;updPay(p)};ob.appendChild(b)})}
-  ob.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.op===SELOP[p])))}
-function payModal(o,amt,num){return new Promise(res=>{
-  const m=$("paym"),b=$("pmb");m.hidden=false;
-  b.innerHTML='<p>Demande de paiement de <b></b> envoyée sur votre compte <b></b> au numéro <b></b>.</p><p>Validez l\'opération sur votre téléphone avec votre code secret.</p><div class="spin" aria-hidden="true"></div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="pmok">J\'ai validé sur mon téléphone</button><button class="btn sec" id="pmno">Annuler</button></div><p class="demo">Mode démonstration : aucun débit réel n\'est effectué tant que le service de paiement n\'est pas relié au serveur.</p>';
-  const bs=b.querySelectorAll("p b");bs[0].textContent=fmt(amt);bs[1].textContent=o;bs[2].textContent=num;
-  $("pmok").focus();
-  $("pmok").onclick=()=>{m.hidden=true;res(true)};$("pmno").onclick=()=>{m.hidden=true;res(false)}})}
-async function askPay(p,o){
-  const amt=montant(o.cat);
-  if(DB.cfg.mode!=="mobile")return {pay:{mode:"paroisse",montant:amt,st:"à régler"}};
-  const num=($(p+"mmNum").value||"").replace(/\D/g,""),op=SELOP[p];
-  if(!amt)return {err:"Le montant des frais n'est pas encore défini par l'administration."};
-  if(!op)return {err:"Choisissez votre moyen de paiement Mobile Money."};
-  if(!/^\d{10}$/.test(num))return {err:"Saisissez un numéro Mobile Money valide (10 chiffres)."};
-  const nf=num.replace(/(\d{2})(?=\d)/g,"$1 ");
-  if(!await payModal(op,amt,nf))return {err:"Paiement annulé : la pré-inscription n'a pas été enregistrée."};
-  return {pay:{mode:"mobile",op,num:nf,montant:amt,st:"payé",ref:"MM-"+Date.now().toString(36).toUpperCase(),date:new Date().toLocaleString("fr-FR")}}}
-// Mobile Money = pré-inscription + inscription ; paroisse = pré-inscription seulement
-function applyPayStatus(o,type,ant){if(o.pay&&o.pay.mode==="mobile"&&o.pay.st==="payé"){o.statut="ins";o.ins={type,ant:ant||"",date:today(),auto:"Mobile Money",op:"MOBILE MONEY (EN LIGNE)"};o.recu=o.pay.ref;if(type==="NOUVEAU(ELLE)")o.decision="ADMIS(E)"}else o.statut="pre"}
-const payStLbl=o=>o.statut==="ins"?"✔ Paiement Mobile Money reçu : pré-inscription ET inscription enregistrées.":"Pré-inscription enregistrée. L'inscription se fera au paiement auprès de l'équipe de catéchèse.";
-function resetPay(p){if($(p+"mmNum"))$(p+"mmNum").value="";SELOP[p]="";updPay(p)}
+    box.innerHTML='<h3>Paiement des frais de catéchèse</h3><ul class="ptar" id="'+p+'tar"></ul><p class="pamt">Montant à payer : <b id="'+p+'pam"></b></p><div class="popts"><div class="popt" id="'+p+'po_par"><span><b>Paiement sur la paroisse</b><small>Auprès de l\'équipe de catéchèse : vous êtes pré-inscrit(e), l\'inscription se fait au paiement.</small><em></em></span></div><div class="popt" id="'+p+'po_mm"><span><b>Paiement par Mobile Money</b><small>Après VALIDER, vous payez en ligne. L\'inscription est validée dès que le paiement est confirmé.</small><small class="plops"></small><em></em></span></div></div>'}
+  $(p+"tar").innerHTML="";CATP.forEach(([k,l])=>{const li=document.createElement("li"),b=document.createElement("b");b.textContent=montant(k)?fmt(montant(k)):"non défini";li.append(l,b);if(k===cat)li.className="on";$(p+"tar").appendChild(li)});
+  $(p+"pam").textContent=!cat?"choisissez d'abord la catégorie":amt?fmt(amt):"montant non encore défini";
+  [[p+"po_par","paroisse"],[p+"po_mm","mobile"]].forEach(([id,v])=>{const l=$(id),on=m===v;l.classList.toggle("off",!on);l.classList.toggle("sel",on);l.querySelector("em").textContent=on?"":v==="mobile"?"Pas disponible pour le moment":"Option désactivée par l'administration"});
+  $(p+"po_mm").querySelector(".plops").textContent=m==="mobile"?"Opérateurs acceptés : "+payOps().join(", "):""}
+document.addEventListener("change",e=>{if(e.target&&(e.target.id==="n_cat"||e.target.id==="a_cat"))updPay(e.target.id.slice(0,2))});
+// Fenêtre de paiement : la pré-inscription est déjà enregistrée. Vrai si la personne part vers la page de paiement.
+function payModal(d){return new Promise(res=>{const amt=montant(d.cat),m=$("paym"),b=$("pmb");let op=payOps().length===1?payOps()[0]:"";
+  $("pmt").textContent="Payer les frais de catéchèse";
+  b.innerHTML=(PAIE().essai?'<span class="ptest">MODE TEST : aucun argent n\'est débité</span>':"")+'<p style="margin:0"></p><p class="mont"></p><label id="pmol">Moyen de paiement *</label><div class="ops" role="group" aria-labelledby="pmol"></div><label for="pmnum">Numéro Mobile Money *</label><input id="pmnum" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="Ex : 0700000000"><p class="err" id="pmerr" role="alert"></p><div class="pact"><button type="button" class="btn" id="pmok">Payer maintenant</button><button type="button" class="btn sec" id="pmno">Payer plus tard</button></div>';
+  b.querySelector("p").textContent=d.nom+" "+d.prenom+" · matricule "+(d.mat||d.code);b.querySelector(".mont").textContent=amt?fmt(amt):"Montant non défini";
+  const O=b.querySelector(".ops"),pres=()=>O.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.op===op)));
+  payOps().forEach(o=>{const x=document.createElement("button");x.type="button";x.className="op";x.dataset.op=o;x.innerHTML="<i></i><span></span>";x.firstChild.style.background=OPS[o];x.lastChild.textContent=o;x.onclick=()=>{op=o;pres()};O.appendChild(x)});pres();
+  $("pmnum").oninput=()=>{$("pmnum").value=$("pmnum").value.replace(/\D/g,"").slice(0,10)};
+  const esc=e=>{if(e.key==="Escape")fin(false)},fin=v=>{document.removeEventListener("keydown",esc);m.hidden=true;res(v)};document.addEventListener("keydown",esc);
+  $("pmno").onclick=()=>fin(false);
+  $("pmok").onclick=async()=>{const E=$("pmerr"),num=$("pmnum").value;E.textContent="";
+    if(!op){E.textContent="Choisissez votre moyen de paiement.";return}if(num.length!==10){E.textContent="Saisissez un numéro Mobile Money valide (10 chiffres).";$("pmnum").focus();return}
+    const k=$("pmok");k.disabled=true;k.textContent="Connexion au service de paiement…";
+    try{if(KTAPI.waitSaved&&!await KTAPI.waitSaved(20000))throw new Error("La pré-inscription n'est pas encore enregistrée. Réessayez dans un instant.");
+      const r=await KTAPI.pubPayer({mat:d.mat||d.pid||d.code,dn:String(d.dn||"").slice(0,10),op,num});const u=r.url||"paiement-retour.html?ref="+r.ref;fin(true);window.top.location.href=u}
+    catch(x){E.textContent=x.message;k.disabled=false;k.textContent="Payer maintenant"}};
+  m.hidden=false;setTimeout(()=>$("pmnum").focus(),30)})}
+// Mode de paiement noté sur la pré-inscription (le serveur recalcule toujours le montant)
+async function askPay(p,o){const m=payMode();return {pay:{mode:m,montant:montant(o.cat),st:m==="mobile"?"en attente":"à régler"}}}
+function applyPayStatus(o){o.statut="pre"}
+const payStLbl=o=>o.pay&&o.pay.mode==="mobile"?"Pré-inscription enregistrée. L'inscription sera validée dès que le paiement Mobile Money est confirmé.":"Pré-inscription enregistrée. L'inscription se fera au paiement auprès de l'équipe de catéchèse.";
+const payOffre=async d=>PUBLIC&&payMode()==="mobile"&&d.statut!=="ins"&&montant(d.cat)?payModal(d):false;
+function resetPay(p){updPay(p)}
 $("vn").onclick=async()=>{
   if(!DB.cur){$("en").textContent="Aucune année catéchétique ouverte.";return}
   const o=collect("n_");o.niv="1\u00c8RE ANN\u00c9E";const e=valid(o);$("en").textContent=e;if(e)return;
   if(!await askV("Enregistrement de la pré-inscription de "+o.nom.toUpperCase()+" "+o.prenom+"."))return;
   const r=await askPay("n_",o);if(r.err){$("en").textContent=r.err;return}
   o.pay=r.pay;o.nom=o.nom.toUpperCase();o.annee=ANNEE;o.code=nextCode(o);o.mat=o.code;o.pid=o.code;o.cree=new Date().toISOString();applyPayStatus(o,"NOUVEAU(ELLE)");
-  DB.r.push(o);log(o.statut==="ins"?"Pré-inscription + inscription (nouveau) — payé "+o.pay.op:"Pré-inscription (nouveau)",o.code);save();
-  $("cn").textContent=o.code;$("rnst").textContent=payStLbl(o);$("rnst").style.color=o.statut==="ins"?"#1f7a4d":"#b26a00";$("rn").hidden=false;fill("n_",{});resetPay("n_");await infoMsg("Enregistrement réussi");showFiche(o);pubDone()};
+  DB.r.push(o);log("Pré-inscription (nouveau)",o.code);save();
+  $("cn").textContent=o.code;$("rnst").textContent=payStLbl(o);$("rnst").style.color=o.statut==="ins"?"#1f7a4d":"#b26a00";$("rn").hidden=false;fill("n_",{});resetPay("n_");await infoMsg("Enregistrement réussi");if(await payOffre(o))return;showFiche(o);pubDone()};
 const cleanC=code=>code.trim().toUpperCase().replace(/\s+/g,"");
 function findIn(L,code){const c=cleanC(code);if(!c)return null;return L.find(d=>d.code===c)||L.find(d=>d.mat===c)||L.find(d=>(d.hist||[]).some(h=>h.code===c))}
 function find(code){return findIn(allRec(),code)}
@@ -2436,18 +2454,18 @@ function qaIdent(){const miss=[["qan","le nom"],["qap","au moins un prénom"],["
     return {nom:$("qan").value.trim(),pre:$("qap").value.trim(),dn:$("qadn").value,lieu:$("qal").value.trim()};}
 let LKDN="";
 // ---------- Page « Vérification de mon inscription » (année en cours)
-let VERD=null;
+let VERD=null,VERDN="";
 function verOpen(d){VERD=d;const ins=d.statut==="ins";$("ea").textContent="";$("pa").classList.toggle("att",!ins);$("wa").hidden=false;$("ca").textContent=d.code||d.mat||"—";
   const t=$("duptx"),b=document.createElement("b");t.textContent="";b.textContent=d.nom+" "+d.prenom+(ins?" est bien inscrit(e) pour "+ANNEE+".":" est pré-inscrit(e) pour "+ANNEE+", mais l'inscription n'est pas encore finalisée.");
   t.append(b,ins?"Vous pouvez rééditer la fiche d'inscription.":"Rapprochez-vous du bureau de la catéchèse pour la finaliser. La fiche d'inscription sera disponible ici ensuite.");
   $("a_dup").textContent=ins?"Rééditer ma fiche d'inscription":"Voir ma fiche de pré-inscription";
   const a=$("ares");a.innerHTML="";[["Nom et prénoms",d.nom+" "+d.prenom],["Année KT",d.annee||ANNEE],["Statut",ins?"Inscrit(e)":"Pré-inscrit(e)"],["Catégorie",d.cat||"—"],["Niveau",d.niv||"—"],["Jour de cours",d.jour||"—"],...(ins&&d.ins&&d.ins.date?[["Date d'inscription",String(d.ins.date).replace(/^(\d{4})-(\d\d)-(\d\d).*$/,"$3/$2/$1")]]:[])].forEach(([l,v])=>{const x=document.createElement("div"),m=document.createElement("small"),g=document.createElement("b");m.textContent=l;g.textContent=v;x.append(m,g);a.appendChild(x)});
-  setPh("a_",d.photo||"");$("pa").scrollIntoView({block:"start"})}
+  setPh("a_",d.photo||"");const pn=!ins&&payMode()==="mobile"&&montant(d.cat);$("a_pay").hidden=!pn;if(pn){d.dn=VERDN;$("a_pay").onclick=()=>payOffre(d);t.lastChild.textContent="Payez maintenant pour la valider, ou rapprochez-vous du bureau de la catéchèse."}$("pa").scrollIntoView({block:"start"})}
 function verFind(){VERD=null;$("qlk").hidden=true;$("wa").hidden=true;$("alist").hidden=true;$("ea").textContent="";const parMat=qaMode()==="mat";let o;
   const lk=q=>{$("qlkt").textContent="Matricule "+q+" : saisissez la date de naissance pour afficher l'inscription.";$("qlk").hidden=false;$("qlkd").focus()};
   if(parMat){const q=cleanC($("qa").value);if(!q){$("qa").parentNode.classList.add("bad");$("ea").textContent="Saisissez un matricule.";$("qa").focus();return}if(!LKDN)return lk(q);o={mat:q,dn:LKDN}}
   else if(!(o=qaIdent()))return;
-  let r;try{r=KTAPI.pubVerif(o)}catch(e){$("ea").textContent="Le serveur ne répond pas. Réessayez dans un instant.";return}
+  VERDN=o.dn;let r;try{r=KTAPI.pubVerif(o)}catch(e){$("ea").textContent="Le serveur ne répond pas. Réessayez dans un instant.";return}
   if(!r.ok){$("ea").textContent=r.error||"Recherche impossible.";return}
   if(!r.res.length){$("ea").textContent="Aucune pré-inscription ni inscription trouvée pour "+ANNEE+" avec ces informations. Vérifiez votre saisie, ou contactez le bureau de la catéchèse.";if(parMat)lk(o.mat);return}
   if(r.res.length>1){$("ea").textContent="Plusieurs personnes correspondent : saisissez tous les prénoms, ou recherchez par matricule.";return}
@@ -2492,7 +2510,7 @@ function dupOpen(d,ro){curA=null;curDup=d;const ins=d.statut==="ins"||ro;$("ea")
   const t=$("duptx");t.textContent="";const b=document.createElement("b");b.textContent=d.nom+" "+d.prenom+" est déjà pré-inscrit(e) pour "+ANNEE+".";t.append(b,ro?"Vous pouvez rééditer la fiche. Elle n'est plus modifiable ici.":"Rééditez la fiche de pré-inscription, ou modifiez vos informations et le jour de cours ci-dessous. La catégorie, le niveau et l'année ne sont pas modifiables.");
   if(ins&&PUBLIC&&SITE){const l=document.createElement("a");l.href=SITE.links.ver||"verification-inscription.html";l.target="_top";l.textContent="Voir ma fiche d'inscription";t.append(" Le bureau a finalisé votre inscription. ",l)}
   const a=$("ares");a.innerHTML="";[["Nom et prénoms",d.nom+" "+d.prenom],["Année KT",d.annee||ANNEE],["Statut","Pré-inscrit(e)"],["Catégorie",d.cat||"—"],["Niveau",d.niv||"—"],["Jour de cours",d.jour||"—"]].forEach(([l,v])=>{const x=document.createElement("div"),m=document.createElement("small"),g=document.createElement("b");m.textContent=l;g.textContent=v;x.append(m,g);a.appendChild(x)});
-  fill("a_",d);$("a_annee").value=d.annee||ANNEE;$("a_niv").value=d.niv||"";dupMode(true,ro);DUP0=dupVals();$("pa").scrollIntoView({block:"start"})}
+  fill("a_",d);$("a_annee").value=d.annee||ANNEE;$("a_niv").value=d.niv||"";dupMode(true,ro);DUP0=dupVals();$("a_pay").hidden=!(PUBLIC&&!ins&&payMode()==="mobile"&&montant(d.cat));$("a_pay").onclick=()=>payOffre(d);$("pa").scrollIntoView({block:"start"})}
 function dupPrint(){if(!curDup)return;const d=curDup;
   if(!$("pa").classList.contains("dupro")&&dupChanged().length){$("ea2").textContent="Vous avez des modifications non enregistrées : cliquez sur « Enregistrer mes modifications » avant de rééditer la fiche.";$("ea2").scrollIntoView({block:"center"});return}
   $("ea2").textContent="";log("Duplicata fiche (réédition)",d.code);showFiche(preView(d),true)}
@@ -2522,7 +2540,7 @@ function ancLoad(H){
   const pc=document.createElement("div");pc.className="parc";const pl=document.createElement("small");pl.textContent="Parcours";pc.appendChild(pl);
   H.filter((x,i)=>H.findIndex(y=>y.annee===x.annee)===i).reverse().forEach(h=>{const sp=document.createElement("span");sp.className="pstep";const y=document.createElement("b");y.textContent=h.annee;const t=document.createElement("span");t.textContent=" "+nivNum(h.niv)+"ème · "+(h.decision||"—");if(nivNum(h.niv)==="1")t.textContent=" 1ère · "+(h.decision||"—");t.style.color=DECC[h.decision]||"";sp.append(y,t);pc.appendChild(sp)});
   a.appendChild(pc);
-  SELOP["a_"]="";$("ea2").textContent="";fill("a_",curA);if(!curA.photo)setPh("a_",(H.find(x=>x.photo)||{}).photo||"");$("a_annee").value=ANNEE;if(prop&&(red||+nivNum(curA.niv)<MAXN(curA.cat)))$("a_niv").value=prop;
+  $("ea2").textContent="";fill("a_",curA);if(!curA.photo)setPh("a_",(H.find(x=>x.photo)||{}).photo||"");$("a_annee").value=ANNEE;if(prop&&(red||+nivNum(curA.niv)<MAXN(curA.cat)))$("a_niv").value=prop;
   const p=document.createElement("p");p.className="anote";p.textContent="Niveau proposé pour "+ANNEE+" : "+($("a_niv").value||"—")+(red?(curA.decision?" (même niveau : décision « "+curA.decision+" »)":" (même niveau : décision non renseignée)"):"")+(+nivNum(curA.niv)>=MAXN(curA.cat)&&!red?" (dernier niveau atteint"+(curA.cat==="ADULTE"?" : le parcours adulte se termine en 4ème année":"")+")":"")+" — modifiable dans le formulaire.";
   if(DECWARN.includes(curA.decision)){p.style.color="#c0392b";p.textContent="Attention : décision « "+curA.decision+" » pour "+curA.annee+". "+p.textContent}
   a.appendChild(p);$("pa").scrollIntoView({block:"start"})}
@@ -2535,10 +2553,10 @@ $("va").onclick=async()=>{
   const r=await askPay("a_",o);if(r.err){$("ea2").textContent=r.err;return}
   const n=Object.assign({},o,{pid:curA.pid,ancien:1,ancCode:curA.code,ancAnnee:curA.annee,mat:curA.mat||"",decision:curA.decision||""});if(curA.test)n.test=1;
   n.pay=r.pay;n.nom=n.nom.toUpperCase();n.annee=ANNEE;n.cree=new Date().toISOString();n.code=curA.mat||curA.code||nextCode(n);n.mat=n.code;applyPayStatus(n,"ANCIEN(NE)",curA.annee);
-  const nfix=idFixRecord(curA.pid||n.pid,n,curA);DB.r.push(n);log((n.statut==="ins"?"Pré-inscription + inscription ancien — payé "+n.pay.op:"Pré-inscription ancien")+" pour "+ANNEE+" (matricule conservé)",n.code);save();
+  const nfix=idFixRecord(curA.pid||n.pid,n,curA);DB.r.push(n);log("Pré-inscription ancien pour "+ANNEE+" (matricule conservé)",n.code);save();
   $("wa").hidden=true;qaClear();
   $("ea").innerHTML="";const sp=document.createElement("span");sp.className="okc";sp.textContent="✔ Pré-inscrit(e) pour "+ANNEE+" avec son matricule "+n.code+" (inchangé). "+payStLbl(n);if(n.statut!=="ins")sp.style.color="#b26a00";$("ea").appendChild(sp);
-  curA=null;fill("a_",{});resetPay("a_");await infoMsg("Enregistrement réussi");showFiche(n);pubDone()};
+  curA=null;fill("a_",{});resetPay("a_");await infoMsg("Enregistrement réussi");if(await payOffre(n))return;showFiche(n);pubDone()};
 
 // Inscription
 let curI=null;
@@ -2549,7 +2567,7 @@ $("si").onclick=()=>{
   if(curI.statut==="ins"){$("wi").hidden=true;$("ei").innerHTML="";const sp=document.createElement("span");sp.className="okc";sp.textContent="✔ "+curI.code+" — "+curI.nom+" "+curI.prenom+" est déjà inscrit(e)"+(curI.ins&&curI.ins.auto?" (paiement "+curI.ins.auto+(curI.pay&&curI.pay.op?" · "+curI.pay.op:"")+")":"")+". Utilisez « Duplicata » pour réimprimer sa fiche.";$("ei").appendChild(sp);curI=null;return}
   $("ci").textContent=curI.code;$("ei2").textContent="";fill("i_",curI);$("iedit").checked=false;iEdit(false);
   $("ipinfo").textContent=curI.pay?"Paiement : "+(curI.pay.mode==="mobile"?"Mobile Money"+(curI.pay.op?" ("+curI.pay.op+")":""):"sur la paroisse")+" — "+(curI.pay.montant?fmt(curI.pay.montant)+" — ":"")+payLbl(curI):"";
-  $("ipw").hidden=!(curI.pay&&curI.pay.mode==="paroisse"&&curI.pay.st!=="payé");$("ipay").checked=false;
+  $("ipw").hidden=!(curI.pay&&curI.pay.st!=="payé");$("ipay").checked=false;
   const anc=!!curI.ancien,dec=anc?(curI.decision||""):"ADMIS(E)";
   $("ity").value=anc?"ANCIEN(NE)":"NOUVEAU(ELLE)";$("ian").value=anc?(curI.ancAnnee||""):"";
   if(dec&&![...$("idec").options].some(o=>o.value===dec)){const o=document.createElement("option");o.value=o.textContent=dec;$("idec").appendChild(o)}
@@ -2569,7 +2587,7 @@ $("vi").onclick=async()=>{
   curI.recu=rc;
   curI.decision=dec;
   curI.statut="ins";curI.ins={type:anc?"ANCIEN(NE)":"NOUVEAU(ELLE)",ant:anc?(curI.ancAnnee||""):"",date:$("idt").value,op:opName()};
-  if(!$("ipw").hidden&&$("ipay").checked){curI.pay.st="payé";curI.pay.date=new Date().toLocaleString("fr-FR");log("Frais réglés à la paroisse",curI.code)}
+  if(!$("ipw").hidden&&$("ipay").checked){curI.pay.mode="paroisse";curI.pay.st="payé";curI.pay.date=new Date().toLocaleString("fr-FR");log("Frais réglés à la paroisse",curI.code)}
   log("Inscription validée (CODE "+rc+")",curI.code);save();const ci=curI;$("wi").hidden=true;$("icode").value="";
   $("ei").innerHTML="";const s=document.createElement("span");s.className="okc";s.textContent="✔ "+curI.code+" — "+curI.nom+" "+curI.prenom+" est inscrit(e).";$("ei").appendChild(s);$("qi").value="";curI=null;await infoMsg("Enregistrement réussi");showFiche(ci)};
 
@@ -2892,7 +2910,7 @@ function renderParam(){
   $("ycur").innerHTML="";const b=document.createElement("b");b.textContent=DB.cur?"Année en cours : "+DB.cur:"Aucune année ouverte";$("ycur").appendChild(b);
   document.querySelectorAll('input[name=cfgmode]').forEach(i=>{i.checked=i.value===DB.cfg.mode;i.closest(".popt").classList.toggle("sel",i.checked);i.onchange=()=>document.querySelectorAll('input[name=cfgmode]').forEach(j=>j.closest(".popt").classList.toggle("sel",j.checked))});
   const co=$("cfgops");co.innerHTML="";Object.keys(OPS).forEach(o=>{const l=document.createElement("label");l.className="op";l.style.margin="0";l.innerHTML='<input type="checkbox" style="width:auto"><i></i><span></span>';l.querySelector("input").checked=DB.cfg.ops.includes(o);l.querySelector("input").value=o;l.querySelector("i").style.background=OPS[o];l.querySelector("span").textContent=o;co.appendChild(l)});
-  $("fmt1").value=DB.cfg.montant||""}
+  [["fmtE","ENFANT"],["fmtJ","JEUNE"],["fmtA","ADULTE"]].forEach(([i,k])=>$(i).value=montant(k)||"");if(!$("ppay").hidden)payAdm()}
 // Import de l'historique (Excel)
 const IDB={db:null,open(){return new Promise(res=>{try{const r=indexedDB.open("ktndi",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>{this.db=r.result;res(r.result)};r.onerror=()=>res(null)}catch(e){res(null)}})},
   async get(k){const db=this.db||await this.open();if(!db)return null;return new Promise(res=>{try{const q=db.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})},
@@ -3109,7 +3127,7 @@ $("tload").onclick=async()=>{
     ys.forEach(y=>{const r={kind:"anim",test:1,code:id,pid:id,civ:cv,nom:nm,prenom:pr,dn:"198"+k+"-05-1"+k,lieu:"Abidjan",c1:tel,email:"",cat:ct,niv:nv,annee:y,prof:"ENSEIGNANT",jour:"Samedi 15H",exp:(3+k)+" ans",bnum:"B-"+k,sm:"Célibataire",statut:"ins",ins:{date:y.slice(0,4)+"-09-20",op:"TEST"},cree:new Date().toISOString()};
       r.cak=dig(r.c1)+y;DB.anim.push(r);n++})});
   if((+DB.cfg.mat.next||1)<num)DB.cfg.mat.next=Math.max(num,2047);
-  ["ENFANT","JEUNE","ADULTE"].forEach((k,i)=>{if(!DB.cfg.frais[k])DB.cfg.frais[k]=[5000,7500,10000][i]});
+  ["ENFANT","JEUNE","ADULTE"].forEach((k,i)=>{if(!DB.cfg.frais[k])DB.cfg.frais[k]=montant(k)||[5000,7500,10000][i]});
   log("Chargement des données de test ("+n+" fiches)","");save();syncYear();renderParam();
   $("tmsg").className="okc";$("tmsg").textContent="✔ "+n+" fiches de test chargées. Essayez : Catéchumènes › Pré-inscription des anciens, puis recherchez le matricule « 23-E1001 ».";await infoMsg("Enregistrement réussi")};
 $("tclear").onclick=async()=>{if(!await askV("Effacement de toutes les fiches de test (vos vraies fiches ne sont pas touchées)."))return;
@@ -3178,12 +3196,26 @@ async function yAdd(v){const m=v.match(/^(\d{4})-(\d{4})$/);
   DB.years.push({id:v,st:"fermée",ouv:"",fer:""});DB.years.sort((a,b)=>a.id.localeCompare(b.id));log("Ajout de l'année catéchétique",v);save();$("ny").value="";renderParam();ymsg("✔ Année "+v+" ajoutée (OUVERTE = 0).",true);await infoMsg("Enregistrement réussi")}
 $("yadd").onclick=()=>yAdd($("ny").value.trim());$("ny").addEventListener("keydown",e=>{if(e.key==="Enter")$("yadd").click()});
 $("ynext").onclick=()=>{const l=DB.years.map(y=>+y.id.slice(0,4)).sort((a,b)=>b-a)[0]||new Date().getFullYear()-1;yAdd((l+1)+"-"+(l+2))};
+// Suivi des paiements en ligne (les clés du fournisseur restent sur le serveur, jamais affichées ici)
+async function payAdm(ref){const Z=$("pfour"),tb=$("ptb");if(!window.KTAPI||PUBLIC)return;let r;
+  try{r=await KTAPI.paiements(ref)}catch(e){Z.className="pfour ko";Z.textContent=e.message;return}
+  const F=r.fournisseur;Z.className="pfour "+(F.actif?"ok":"ko");Z.textContent="";const P=(t,c)=>{const p=document.createElement("p");p.style.margin="0 0 4px";const [a,b]=t;if(a){const g=document.createElement("b");g.textContent=a;p.append(g," ")}p.append(b||"");if(c){const k=document.createElement("code");k.textContent=c;p.append(" ",k)}Z.appendChild(p)};
+  if(F.actif){P([F.nom+" est relié.",F.essai?"MODE TEST : aucun argent réel n'est encaissé.":"Les paiements sont réels."]);if(DB.cfg.mode!=="mobile")P(["","Pour le proposer aux familles, choisissez « Paiement par Mobile Money » en haut de cette page, puis Enregistrer."]);P(["","Adresse de notification à donner au fournisseur :"],F.notification)}
+  else{P([F.erreur||(F.nom?F.nom+" : il manque des clés.":"Aucun fournisseur relié."),"Le paiement sur la paroisse reste le seul proposé."]);if(F.manque.length)P(["","À ajouter sur Render, onglet Environment :"],F.manque.join(", "));else P(["","Sur Render, onglet Environment, ajoutez PAIEMENT_FOURNISSEUR avec une de ces valeurs :"],F.disponibles.join(", "));P(["","Le guide PAIEMENT-MOBILE-MONEY.md du projet explique chaque étape."])}
+  tb.innerHTML="";const cl={"payé":"ok","en attente":"att","échoué":"","à vérifier":"ko"};
+  r.paiements.forEach(p=>{const tr=document.createElement("tr"),al=/^ATTENTION/.test(p.message||"");[new Date(p.cree).toLocaleString("fr-FR"),p.matricule,p.nom||"",p.categorie||"",fmt(p.montant),(p.operateur||"")+(p.numero?" · "+p.numero:"")].forEach(v=>{const x=document.createElement("td");x.textContent=v;tr.appendChild(x)});
+    const e=document.createElement("td"),g=document.createElement("span");g.className="petat "+(al?"ko":cl[p.etat]||"");g.textContent=(p.fournisseur==="test"?"TEST · ":"")+p.etat;e.appendChild(g);tr.appendChild(e);const d=document.createElement("td");d.textContent=p.message||"";tr.appendChild(d);
+    const a=document.createElement("td");if(["en attente","échoué"].includes(p.etat)){const b=document.createElement("button");b.type="button";b.className="btn sec";b.style.cssText="padding:5px 10px;font-size:.85rem";b.textContent="Revérifier";b.onclick=()=>{b.disabled=true;b.textContent="…";payAdm(p.id)};a.appendChild(b)}tr.appendChild(a);tb.appendChild(tr)});
+  if(!r.paiements.length){const tr=document.createElement("tr"),x=document.createElement("td");x.colSpan=9;x.textContent="Aucun paiement en ligne pour le moment.";tr.appendChild(x);tb.appendChild(tr)}
+  const ok=r.paiements.filter(p=>p.etat==="payé"&&p.fournisseur!=="test");$("ptot").textContent=ok.length?ok.length+" payé(s), "+fmt(ok.reduce((t,p)=>t+p.montant,0))+(r.paiements.length>=200?" sur les 200 derniers":""):""}
+$("pact").onclick=()=>payAdm();
 $("psv").onclick=async()=>{
   const md=(document.querySelector('input[name=cfgmode]:checked')||{}).value||"paroisse",ops=[...document.querySelectorAll("#cfgops input:checked")].map(i=>i.value);
   if(md==="mobile"&&!ops.length){$("pmsg").className="err";$("pmsg").textContent="Cochez au moins un opérateur Mobile Money.";return}
-  if(!await askV("Enregistrement des paramètres de paiement."))return;
-  DB.cfg.mode=md;DB.cfg.ops=ops;DB.cfg.montant=+$("fmt1").value||0;
-  log("Paramètres de paiement : "+(DB.cfg.mode==="mobile"?"Mobile Money":"paroisse"),"");save();updPay("n_");updPay("a_");$("pmsg").textContent="";await infoMsg("Enregistrement réussi");renderParam()};
+  const fr={};for(const [i,k,l] of [["fmtE","ENFANT","Enfant"],["fmtJ","JEUNE","Jeune"],["fmtA","ADULTE","Adulte"]]){const v=Number($(i).value);if(!Number.isInteger(v)||v<=0||v%5){$("pmsg").className="err";$("pmsg").textContent="Montant "+l+" : saisissez un nombre entier, multiple de 5, supérieur à 0.";$(i).focus();return}fr[k]=v}
+  if(!await askV("Paramètres de paiement : Enfant "+fmt(fr.ENFANT)+", Jeune "+fmt(fr.JEUNE)+", Adulte "+fmt(fr.ADULTE)+", mode "+(md==="mobile"?"Mobile Money":"paroisse")+"."+(md==="mobile"&&!PAIE().actif?" Attention : aucun fournisseur n'est encore relié, les familles continueront de voir le paiement sur la paroisse.":"")))return;
+  DB.cfg.mode=md;DB.cfg.ops=ops;DB.cfg.frais=fr;
+  log("Paramètres de paiement : "+(DB.cfg.mode==="mobile"?"Mobile Money":"paroisse")+", Enfant "+fr.ENFANT+", Jeune "+fr.JEUNE+", Adulte "+fr.ADULTE,"");save();updPay("n_");updPay("a_");$("pmsg").textContent="";await infoMsg("Enregistrement réussi");renderParam()};
 $("tnb").onclick=e=>{e.stopPropagation();const o=$("tnl").classList.toggle("open");$("tnb").setAttribute("aria-expanded",String(o))};
 save();
 syncYear();

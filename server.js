@@ -128,6 +128,13 @@ const route = (name, handler) => app.all(["/api/" + name, "/api/" + name + ".php
   });
 });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const PAIE = require("./paiement")({ app, pool, tx, upsert, getParam, HttpError });
+// Visiteur du site : une pré-inscription n'est jamais « inscrite » ni « payée » par le navigateur ; le montant vient des paramètres
+function assainir(d, cfg) {
+  d.statut = "pre"; delete d.ins; delete d.recu;
+  const p = d.pay && typeof d.pay === "object" ? d.pay : {}, mobile = p.mode === "mobile" && cfg && cfg.mode === "mobile" && PAIE.infoPublique().actif;
+  d.pay = { mode: mobile ? "mobile" : "paroisse", montant: PAIE.montantDe(cfg, d.cat), st: mobile ? "en attente" : "à régler" };
+}
 
 // ---------- connexion / session
 route("auth", async (req, res) => {
@@ -158,7 +165,7 @@ route("state", async (req, res) => {
     parts.push(JSON.stringify(t) + ":" + list(rows));
   }
   const pr = (await pool.query("SELECT cle,valeur FROM parametres")).rows.map(r => { let v = null; try { const j = JSON.parse(r.valeur); v = j && "v" in j ? j.v : null; } catch (e) {} return JSON.stringify(r.cle) + ":" + enc(v); });
-  res.type("application/json").send('{"ok":true,"tables":{' + parts.join(",") + '},"params":{' + pr.join(",") + '},"user":' + enc(u) + "}");
+  res.type("application/json").send('{"ok":true,"tables":{' + parts.join(",") + '},"params":{' + pr.join(",") + '},"paiement":' + enc(PAIE.infoPublique()) + ',"user":' + enc(u) + "}");
 });
 // ---------- enregistrement des modifications
 route("sync", async (req, res) => {
@@ -167,7 +174,7 @@ route("sync", async (req, res) => {
   if (!Array.isArray(ch) || ch.length > 1000) fail("Requête invalide");
   let n = 0, skip = 0;
   await tx(async db => {
-    const fix = {};
+    const fix = {}; let cfgPub;
     for (const c of ch) {
       const t = String(c.t || ""), id = String(c.id || ""), op = c.op === "del" ? "del" : "up", d = c.d;
       if (!id || id.length > 120) { skip++; continue; }
@@ -179,6 +186,8 @@ route("sync", async (req, res) => {
       if (!TABLES[t]) { skip++; continue; }
       if (!u) { // visiteur du site : ajouts seulement
         if (!PUB.has(t) || op !== "up" || !d || typeof d !== "object") { skip++; continue; }
+        if (t === "inscription") { skip++; continue; } // l'inscription est validée par le bureau ou par un paiement confirmé
+        if (t === "preinscription") { if (cfgPub === undefined) cfgPub = await getParam(db, "cfg"); assainir(d, cfgPub); }
         if (t === "correction_identite") { await upsert(db, t, id, d); fix[id] = d.v; } else await upsert(db, t, id, d, true);
         n++; continue;
       }
@@ -187,7 +196,7 @@ route("sync", async (req, res) => {
         await db.query("UPDATE utilisateur SET mot_de_passe_hash=$1 WHERE id=$2", [await bcrypt.hash(String(d.mdp), 10), id]); n++; continue;
       }
       if (op === "del") { if (t === "utilisateur" && id === u.login) { skip++; continue; } await db.query(`DELETE FROM ${t} WHERE id=$1`, [id]); }
-      else { if (!d || typeof d !== "object") { skip++; continue; } await upsert(db, t, id, d); if (t === "correction_identite") fix[id] = d.v; }
+      else { if (!d || typeof d !== "object") { skip++; continue; } if (t === "preinscription") await PAIE.proteger(db, d); await upsert(db, t, id, d); if (t === "correction_identite") fix[id] = d.v; }
       n++;
     }
     for (const [pid, fx] of Object.entries(fix)) await applyFix(db, pid, fx);
@@ -200,7 +209,7 @@ route("public", async (req, res) => {
   if (a === "config") {
     const comp = await rawRows(pool, "SELECT data FROM compilation ORDER BY seq"), years = await rawRows(pool, "SELECT data FROM annee_catechetique ORDER BY seq");
     const p = { cfg: await getParam(pool, "cfg"), cur: cur || null, ktsite: await getParam(pool, "ktsite") };
-    return res.type("application/json").send('{"ok":true,"tables":{"compilation":' + list(comp) + ',"annee_catechetique":' + list(years) + '},"params":' + enc(p) + "}");
+    return res.type("application/json").send('{"ok":true,"tables":{"compilation":' + list(comp) + ',"annee_catechetique":' + list(years) + '},"paiement":' + enc(PAIE.infoPublique()) + ',"params":' + enc(p) + "}");
   }
   if (a === "anciens") { // matricule exact, ou nom + date + lieu de naissance exacts et prénoms (règle preOk)
     const qq = String(b.q || "").trim(), dn = String(b.dn || "").trim(), N = norm(b.nom), L = norm(b.lieu), P = preToks(b.pre);
@@ -222,6 +231,8 @@ route("public", async (req, res) => {
     }
     return res.type("application/json").send('{"ok":true,"hist":' + list(hist) + ',"encours":' + list(enc2) + "}");
   }
+  if (a === "payer") { if (req.method !== "POST") fail("Méthode non autorisée", 405); return res.json(Object.assign({ ok: true }, await PAIE.payer(req, b, cur))); }
+  if (a === "paiement") return res.json(Object.assign({ ok: true }, await PAIE.etat(b)));
   if (a === "verif") { // vérification de l'inscription de l'année en cours (date de naissance toujours exigée)
     const mat = String(b.mat || "").trim().toUpperCase(), dn = String(b.dn || "").trim(), N = norm(b.nom), L = norm(b.lieu);
     if (!cur) fail("Aucune année catéchétique ouverte.");
@@ -333,6 +344,12 @@ route("param", async (req, res) => {
   const k = String((req.body || {}).k || ""); if (k !== "ktsite") fail("Paramètre inconnu");
   await saveParam(pool, k, (req.body || {}).v === undefined ? null : req.body.v); res.json({ ok: true });
 });
+// ---------- suivi des paiements en ligne (SuperAdmin et Admin)
+route("paiements", async (req, res) => {
+  const u = needUser(req); if (!["SuperAdmin", "Admin"].includes(u.groupe)) fail("Réservé à l'administration", 403);
+  if (req.method === "POST") { const ref = String((req.body || {}).ref || ""); if (!PAIE.REF.test(ref)) fail("Référence invalide"); await PAIE.traiter(ref); }
+  res.json(Object.assign({ ok: true }, await PAIE.liste(req)));
+});
 app.use("/api", (req, res) => res.status(404).json({ ok: false, error: "Adresse inconnue" }));
 // ---------- site et application (fichiers statiques)
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"], maxAge: "1h", setHeaders: (res, p) => { if (p.endsWith(".html")) res.set("Cache-Control", "no-cache"); } }));
@@ -340,7 +357,7 @@ app.use((req, res) => res.status(404).sendFile(path.join(__dirname, "public", "i
 
 const PORT = +(process.env.PORT || 3000);
 if (require.main === module) {
-  pool.query("SELECT 1").then(() => app.listen(PORT, () => console.log("CATECHESENDI démarré sur le port " + PORT)))
+  pool.query("SELECT 1").then(() => PAIE.preparer().catch(e => console.error("Table des paiements : " + e.message))).then(() => { setInterval(() => PAIE.relancer().catch(e => console.error("Relance des paiements : " + e.message)), 5 * 60000).unref(); app.listen(PORT, () => console.log("CATECHESENDI démarré sur le port " + PORT)); })
     .catch(e => { console.error("Connexion à PostgreSQL impossible : vérifiez le fichier .env (" + e.message + ")"); process.exit(1); });
 }
 module.exports = app;

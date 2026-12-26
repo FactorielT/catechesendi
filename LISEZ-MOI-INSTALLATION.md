@@ -29,6 +29,7 @@ catechesendi-node/
 ├── sql/schema.sql            Création des 18 tables (première installation)
 ├── sql/mise-a-jour.sql       Mise à jour sans risque (crée seulement les tables manquantes)
 ├── scripts/init-db.js        Création / mise à jour de la base en une commande
+├── paiement/                 Paiement Mobile Money (voir PAIEMENT-MOBILE-MONEY.md)
 └── deploy/nginx-catechesendi.conf   Exemple de configuration Nginx (VPS)
 ```
 

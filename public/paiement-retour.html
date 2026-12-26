@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>CATECHESENDI – Paiement</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#fff;color:#1d2433;font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#0000c0;color:#fff;padding:16px 20px;font-weight:700;text-align:center;border-bottom:4px solid #f0a92e}
+main{flex:1;display:grid;place-items:center;padding:28px 16px}
+.c{width:100%;max-width:500px;padding:32px 24px;text-align:center;background:#f3fbfc;border:1px solid #aee3ea;border-radius:18px}
+.i{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 16px;border-radius:50%;font-size:2.2rem;font-weight:800;color:#fff;background:#1f7a4d}
+.c[data-e=attente] .i{background:none;border:6px solid #d9e0f5;border-top-color:#0000c0;animation:t 1s linear infinite}
+.c[data-e=attente].stop .i{animation:none}
+.c[data-e=echec] .i{background:#a93226}.c[data-e=voir] .i{background:#8a5600}
+@keyframes t{to{transform:rotate(360deg)}}
+h1{margin:0 0 8px;font-size:1.45rem;line-height:1.25}
+p{margin:0 0 14px;color:#45506a}
+dl{display:grid;grid-template-columns:auto auto;gap:6px 16px;justify-content:center;margin:0 0 20px;text-align:left}dt{color:#5f6a82}dd{margin:0;font-weight:700}
+a.b,button{display:block;width:100%;min-height:50px;margin-top:10px;padding:12px 16px;border:1.5px solid #0000c0;border-radius:12px;background:#0000c0;color:#fff;font:700 1rem system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;cursor:pointer}
+a.s{background:#fff;color:#0000c0}a:focus-visible,button:focus-visible{outline:3px solid #f0a92e;outline-offset:2px}
+.t{margin:0 0 16px;padding:8px 12px;border-radius:10px;background:#fff6e2;border:1px solid #efd49a;color:#7a4b00;font-weight:700;font-size:.9rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>Catéchèse de la paroisse NDI Riviera Palmeraie</header>
+<main><div class="c" id="c" data-e="attente">
+<p class="t" id="t" hidden>MODE TEST : aucun argent n'a été débité</p>
+<div class="i" id="i" aria-hidden="true"></div>
+<div role="status" aria-live="polite"><h1 id="h">Vérification du paiement…</h1><p id="p">Nous interrogeons le service de paiement. Gardez cette page ouverte.</p></div>
+<dl id="d" hidden><dt>Matricule</dt><dd id="m"></dd><dt>Année</dt><dd id="a"></dd><dt>Montant</dt><dd id="f"></dd></dl>
+<button type="button" id="r" hidden>Vérifier à nouveau</button>
+<a class="b" id="v" href="verification-inscription.html" hidden>Rééditer ma fiche d'inscription</a>
+<a class="b" id="k" href="verification-inscription.html" hidden>Payer à nouveau</a>
+<a class="b s" href="index.html">Retour au site</a>
+</div></main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},ref=new URLSearchParams(location.search).get("ref")||"",debut=Date.now();
+  function vue(e,ic,h,p){$("c").dataset.e=e;$("c").classList.remove("stop");$("i").textContent=ic;$("h").textContent=h;$("p").textContent=p;$("r").hidden=$("v").hidden=$("k").hidden=true}
+  function lire(){
+    fetch("api/public?action=paiement",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:ref})}).then(function(r){return r.json()}).then(function(j){
+      if(!j.ok)return vue("voir","!","Paiement introuvable",j.error||"Référence inconnue.");
+      $("t").hidden=!j.essai;$("d").hidden=false;$("m").textContent=j.matricule;$("a").textContent=j.annee;$("f").textContent=Number(j.montant).toLocaleString("fr-FR")+" FCFA";
+      if(j.etat==="payé"&&j.inscrit){vue("ok","✓","Paiement reçu, inscription validée","Vous pouvez rééditer votre fiche d'inscription. Gardez bien votre matricule.");$("v").hidden=false}
+      else if(j.etat==="payé"||j.etat==="à vérifier")vue("voir","!","Paiement reçu, vérification nécessaire","Rapprochez-vous du bureau de la catéchèse avec votre matricule. Ne payez pas une deuxième fois.");
+      else if(j.etat==="échoué"){vue("echec","✕","Le paiement n'a pas abouti","Votre pré-inscription est conservée. Vous pouvez réessayer, ou régler auprès du bureau de la catéchèse.");$("k").hidden=false}
+      else if(Date.now()-debut<120000)setTimeout(lire,5000);
+      else{vue("attente","","Paiement en cours de confirmation","La confirmation peut prendre quelques minutes. Elle sera prise en compte même si vous fermez cette page. Ne payez pas une deuxième fois.");$("c").classList.add("stop");$("r").hidden=false}
+    }).catch(function(){if(Date.now()-debut<120000)setTimeout(lire,5000);else{vue("voir","!","Connexion impossible","Vérifiez votre connexion internet, puis réessayez.");$("r").hidden=false}})}
+  $("r").onclick=function(){debut=Date.now();vue("attente","","Vérification du paiement…","Nous interrogeons le service de paiement. Gardez cette page ouverte.");lire()};
+  if(ref)lire();else vue("voir","!","Paiement introuvable","La référence du paiement est absente. Vérifiez votre inscription depuis le site.");
+})();
+</script>
+</body>
+</html>
