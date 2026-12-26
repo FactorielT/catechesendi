@@ -1123,7 +1123,6 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
 .paynow{background:var(--ok)!important}#pa .paynow:hover{background:#17633d!important}
 .dupbox a{color:var(--pr);font-weight:700}
 /* --- Paiement --- */
-.ptar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px;padding:0;list-style:none}.ptar li{flex:1 1 120px;padding:10px 14px;border:1.5px solid #cfd9e6;border-radius:11px;background:#fff;color:#45506a;font-size:.9rem}.ptar b{display:block;color:var(--tx);font-size:1.05rem}.ptar li.on{border-color:var(--pr);background:#f3f5ff}.ptar li.on b{color:var(--pr)}
 #paym .card{border-radius:18px;padding:26px 22px;max-width:460px;max-height:calc(100dvh - 32px);overflow:auto}#paym .mont{font:800 1.7rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--pr);margin:4px 0 16px}
 #paym .ops{justify-content:center;margin:0 0 14px}#paym label{display:block;text-align:left;font-weight:700;margin:0 0 6px;color:var(--tx)}#paym input{width:100%;min-height:48px;border:1.5px solid #9fb1c4;border-radius:11px;font-size:1.05rem;background:#fff}
 #paym .pact{display:grid;gap:10px;margin-top:16px}#paym .pact .btn{min-height:50px;border-radius:11px;font-weight:700}#paym .err{margin:10px 0 0;text-align:left}
@@ -1441,7 +1440,6 @@ function restoreYear(id){let n=0;["pre","ins"].forEach(k=>{DB.arch[k]=DB.arch[k]
 const DECS=["ADMIS(E)","AJOURNÉ(E)","REDOUBLE","ABANDON","REFUSÉ(E)","EXCLU(E)","INCONNU(E)","TRANSFERT","NON INSCRIT"];
 const DECC={"ADMIS(E)":"#1f7a4d","AJOURNÉ(E)":"#b26a00","REDOUBLE":"#b26a00","ABANDON":"#667085","REFUSÉ(E)":"#c0392b","EXCLU(E)":"#c0392b","INCONNU(E)":"#667085","TRANSFERT":"#667085","NON INSCRIT":"#667085"};
 const DECWARN=["ABANDON","REFUSÉ(E)","EXCLU(E)","INCONNU(E)","TRANSFERT","NON INSCRIT"];
-const CATP=[["ENFANT","Enfant"],["JEUNE","Jeune"],["ADULTE","Adulte"]];
 const PH={};const FMAP={},SMAP={};
 const SECA={i:"Identité de l'animateur(trice)",e:"Engagement catéchétique",s:"Sacrements et situation matrimoniale"};
 const MAR="sm=Mariage";
@@ -2391,9 +2389,8 @@ function payOps(){return (DB.cfg.ops||[]).filter(o=>OPS[o]&&(!PAIE().operateurs|
 function updPay(p){p=p||"n_";
   const box=$(p==="n_"?"payN":"payA");if(!box)return;const m=payMode(),cat=$(p+"cat")?$(p+"cat").value:"",amt=montant(cat);
   if(!box.dataset.built){box.dataset.built=1;
-    box.innerHTML='<h3>Paiement des frais de catéchèse</h3><ul class="ptar" id="'+p+'tar"></ul><p class="pamt">Montant à payer : <b id="'+p+'pam"></b></p><div class="popts"><div class="popt" id="'+p+'po_par"><span><b>Paiement sur la paroisse</b><small>Auprès de l\'équipe de catéchèse : vous êtes pré-inscrit(e), l\'inscription se fait au paiement.</small><em></em></span></div><div class="popt" id="'+p+'po_mm"><span><b>Paiement par Mobile Money</b><small>Après VALIDER, vous payez en ligne. L\'inscription est validée dès que le paiement est confirmé.</small><small class="plops"></small><em></em></span></div></div>'}
-  $(p+"tar").innerHTML="";CATP.forEach(([k,l])=>{const li=document.createElement("li"),b=document.createElement("b");b.textContent=montant(k)?fmt(montant(k)):"non défini";li.append(l,b);if(k===cat)li.className="on";$(p+"tar").appendChild(li)});
-  $(p+"pam").textContent=!cat?"choisissez d'abord la catégorie":amt?fmt(amt):"montant non encore défini";
+    box.innerHTML='<h3>Paiement des frais de catéchèse</h3><p class="pamt">Montant à payer : <b id="'+p+'pam"></b></p><div class="popts"><div class="popt" id="'+p+'po_par"><span><b>Paiement sur la paroisse</b><small>Auprès de l\'équipe de catéchèse : vous êtes pré-inscrit(e), l\'inscription se fait au paiement.</small><em></em></span></div><div class="popt" id="'+p+'po_mm"><span><b>Paiement par Mobile Money</b><small>Après VALIDER, vous payez en ligne. L\'inscription est validée dès que le paiement est confirmé.</small><small class="plops"></small><em></em></span></div></div>'}
+  $(p+"pam").textContent=!cat?"choisissez la catégorie pour le voir":amt?fmt(amt):"montant non encore défini";
   [[p+"po_par","paroisse"],[p+"po_mm","mobile"]].forEach(([id,v])=>{const l=$(id),on=m===v;l.classList.toggle("off",!on);l.classList.toggle("sel",on);l.querySelector("em").textContent=on?"":v==="mobile"?"Pas disponible pour le moment":"Option désactivée par l'administration"});
   $(p+"po_mm").querySelector(".plops").textContent=m==="mobile"?"Opérateurs acceptés : "+payOps().join(", "):""}
 document.addEventListener("change",e=>{if(e.target&&(e.target.id==="n_cat"||e.target.id==="a_cat"))updPay(e.target.id.slice(0,2))});
