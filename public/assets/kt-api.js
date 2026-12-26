@@ -129,7 +129,7 @@
     waitSaved: function (ms) { var fin = Date.now() + (ms || 20000); return new Promise(function (ok) { (function tour() { if (!timer && !busy && !again) return ok(!failed); if (Date.now() > fin) return ok(false); setTimeout(tour, 80); })(); }); },
     alloc: function (kind, o) { var r = xhr("POST", "alloc.php", Object.assign({ kind: kind }, o || {})); if (!r.ok) throw new Error(r.error); return r.code; },
     // ---- recherches publiques (ne renvoient que les fiches correspondant exactement à la recherche)
-    pubAnciens: function (q, dn, DB, o) { // matricule, ou o = {nom, pre, dn, lieu}
+    pubAnciens: function (q, dn, DB, o) { // matricule + date (ou nom et prénoms si aucune date enregistrée), ou o = {nom, pre, dn, lieu}
       var r = xhr("POST", "public.php?action=anciens", Object.assign({ q: q, dn: dn || "" }, o || {})); DB.arch.ins = []; if (!r.ok || r.verrou) return r;
       DB.arch.ins = r.hist || [];
       var neuf = new Set((r.encours || []).map(function (d) { return d._id; }));

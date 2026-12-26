@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="light" style="color-scheme:light">
 <head>
 <script>window.KT_HOSTED=true</script>
-<script src="assets/kt-api.js?v=7"></script>
+<script src="assets/kt-api.js?v=8"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Catéchèse NDI</title>
@@ -425,7 +425,7 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
       <div class="qgo"><button class="btn" id="san"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Rechercher ma fiche</button></div>
     </div>
     <p class="err" id="ea" role="alert"></p>
-    <div class="qlk" id="qlk" hidden><p id="qlkt" role="status"></p><div class="row"><div class="qf"><label for="qlkd">Date de naissance <em>*</em></label><input id="qlkd" type="date" aria-required="true"></div><button type="button" class="btn" id="qlkb">Ouvrir ma fiche</button></div></div>
+    <div class="qlk" id="qlk" hidden><p id="qlkt" role="status"></p><div class="row"><div class="qf"><label for="qlkd">Date de naissance <em>*</em></label><input id="qlkd" type="date" aria-required="true"></div><div class="qf" id="qlkn" hidden><label for="qlkno">Nom <em>*</em></label><input id="qlkno" autocomplete="off" autocapitalize="characters"></div><div class="qf" id="qlkp" hidden><label for="qlkpr">Prénoms <em>*</em></label><input id="qlkpr" autocomplete="off"></div><button type="button" class="btn" id="qlkb">Ouvrir ma fiche</button></div></div>
     </div>
     <div class="qtip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500 2.500 20h19z"/><path d="M12 10v4M12 17v.01"/></svg><div><p><b>Recopiez vos informations exactement</b> comme sur l'extrait d'acte de naissance ou la CNI : toute information fantaisiste ne donnera pas de résultat.</p><p>Une erreur dans votre ancienne fiche ? Vous pourrez la corriger à l'étape 2 : elle sera mise à jour sur toutes vos fiches.</p></div></div>
     <div id="alist" hidden><h3 id="acnt"></h3><div class="tw" style="background:#fff;border-radius:10px;margin-bottom:10px"><table><thead><tr><th>Nom et prénoms</th><th>Dernier matricule</th><th>Dernière année</th><th>Catégorie</th><th>Niveau</th><th>Décision</th><th>Années</th><th></th></tr></thead><tbody id="atb"></tbody></table></div></div>
@@ -2452,7 +2452,11 @@ function qaIdent(){const miss=[["qan","le nom"],["qap","au moins un prénom"],["
     QAF.forEach(i=>$(i).parentNode.classList.toggle("bad",miss.some(x=>x[0]===i)));
     if(miss.length){$("ea").textContent="Informations obligatoires manquantes : "+miss.map(x=>x[1]).join(", ")+".";$(miss[0][0]).focus();return null}
     return {nom:$("qan").value.trim(),pre:$("qap").value.trim(),dn:$("qadn").value,lieu:$("qal").value.trim()};}
-let LKDN="";
+let LKDN="",LKID=null;
+// Demande de preuve après un matricule : date de naissance, ou nom et prénoms si la date n'est pas dans le dossier
+function lkAsk(q,sd){$("qlkt").textContent=sd?"La date de naissance du matricule "+q+" n'est pas enregistrée dans nos archives. Saisissez aussi le nom et les prénoms de l'ancienne fiche.":"Matricule "+q+" : saisissez la date de naissance pour ouvrir la fiche.";
+  $("qlkn").hidden=$("qlkp").hidden=!sd;$("qlk").hidden=false;$(sd?"qlkno":"qlkd").focus()}
+function lkClear(){["qlkd","qlkno","qlkpr"].forEach(i=>$(i).value="");$("qlkn").hidden=$("qlkp").hidden=true}
 // ---------- Page « Vérification de mon inscription » (année en cours)
 let VERD=null,VERDN="";
 function verOpen(d){VERD=d;const ins=d.statut==="ins";$("ea").textContent="";$("pa").classList.toggle("att",!ins);$("wa").hidden=false;$("ca").textContent=d.code||d.mat||"—";
@@ -2462,12 +2466,12 @@ function verOpen(d){VERD=d;const ins=d.statut==="ins";$("ea").textContent="";$("
   const a=$("ares");a.innerHTML="";[["Nom et prénoms",d.nom+" "+d.prenom],["Année KT",d.annee||ANNEE],["Statut",ins?"Inscrit(e)":"Pré-inscrit(e)"],["Catégorie",d.cat||"—"],["Niveau",d.niv||"—"],["Jour de cours",d.jour||"—"],...(ins&&d.ins&&d.ins.date?[["Date d'inscription",String(d.ins.date).replace(/^(\d{4})-(\d\d)-(\d\d).*$/,"$3/$2/$1")]]:[])].forEach(([l,v])=>{const x=document.createElement("div"),m=document.createElement("small"),g=document.createElement("b");m.textContent=l;g.textContent=v;x.append(m,g);a.appendChild(x)});
   setPh("a_",d.photo||"");const pn=!ins&&payMode()==="mobile"&&montant(d.cat);$("a_pay").hidden=!pn;if(pn){d.dn=VERDN;$("a_pay").onclick=()=>payOffre(d);t.lastChild.textContent="Payez maintenant pour la valider, ou rapprochez-vous du bureau de la catéchèse."}$("pa").scrollIntoView({block:"start"})}
 function verFind(){VERD=null;$("qlk").hidden=true;$("wa").hidden=true;$("alist").hidden=true;$("ea").textContent="";const parMat=qaMode()==="mat";let o;
-  const lk=q=>{$("qlkt").textContent="Matricule "+q+" : saisissez la date de naissance pour afficher l'inscription.";$("qlk").hidden=false;$("qlkd").focus()};
-  if(parMat){const q=cleanC($("qa").value);if(!q){$("qa").parentNode.classList.add("bad");$("ea").textContent="Saisissez un matricule.";$("qa").focus();return}if(!LKDN)return lk(q);o={mat:q,dn:LKDN}}
+  if(parMat){const q=cleanC($("qa").value);if(!q){$("qa").parentNode.classList.add("bad");$("ea").textContent="Saisissez un matricule.";$("qa").focus();return}if(!LKDN)return lkAsk(q);o=Object.assign({mat:q,dn:LKDN},LKID||{})}
   else if(!(o=qaIdent()))return;
   VERDN=o.dn;let r;try{r=KTAPI.pubVerif(o)}catch(e){$("ea").textContent="Le serveur ne répond pas. Réessayez dans un instant.";return}
-  if(!r.ok){$("ea").textContent=r.error||"Recherche impossible.";return}
-  if(!r.res.length){$("ea").textContent="Aucune pré-inscription ni inscription trouvée pour "+ANNEE+" avec ces informations. Vérifiez votre saisie, ou contactez le bureau de la catéchèse.";if(parMat)lk(o.mat);return}
+  if(!r.ok){$("ea").textContent=r.error||"Recherche impossible.";if(parMat)lkAsk(o.mat,!!LKID);return}
+  if(r.sansDate&&!LKID)return lkAsk(o.mat,true);
+  if(!r.res.length){$("ea").textContent="Aucune pré-inscription ni inscription trouvée pour "+ANNEE+" avec ces informations. Vérifiez votre saisie, ou contactez le bureau de la catéchèse.";if(parMat)lkAsk(o.mat,!!r.sansDate);return}
   if(r.res.length>1){$("ea").textContent="Plusieurs personnes correspondent : saisissez tous les prénoms, ou recherchez par matricule.";return}
   verOpen(r.res[0])}
 function verPrint(){const d=VERD;if(!d)return;if(d.statut!=="ins"){const u=SITE?SITE.links.preA:"preinscription-ancien.html";if(window.KTNAV)KTNAV(u);else window.top.location.href=u;return}
@@ -2475,14 +2479,19 @@ function verPrint(){const d=VERD;if(!d)return;if(d.statut!=="ins"){const u=SITE?
 function verInit(){$("pa").classList.add("verm");$("pa").querySelector(".ptitle").textContent="VÉRIFICATION DE MON INSCRIPTION, ANNÉE "+ANNEE;$("pa").querySelector(".qlead").textContent="Vérifiez si votre inscription est finalisée par le bureau de la catéchèse, et rééditez votre fiche d'inscription.";
   $("qa").parentNode.querySelector("small").textContent="Il figure sur votre fiche de pré-inscription.";$("qal").parentNode.querySelector("small").textContent="Exactement comme sur votre fiche de pré-inscription.";
   $("sa").lastChild.textContent=$("san").lastChild.textContent="Vérifier mon inscription";$("qlkb").textContent="Vérifier mon inscription"}
-$("qlkb").onclick=()=>{const v=$("qlkd").value;if(!v){$("ea").textContent="Saisissez la date de naissance.";$("qlkd").focus();return}LKDN=v;try{ancFind()}finally{LKDN=""}};
-$("san").onclick=$("sa").onclick=()=>{$("qlkd").value="";ancFind()};
+$("qlkb").onclick=()=>{const v=$("qlkd").value,id=!$("qlkn").hidden;if(!v){$("ea").textContent="Saisissez la date de naissance.";$("qlkd").focus();return}
+  if(id&&(!$("qlkno").value.trim()||!$("qlkpr").value.trim())){$("ea").textContent="Saisissez aussi le nom et les prénoms.";$("qlkno").focus();return}
+  LKDN=v;LKID=id?{nom:$("qlkno").value.trim(),pre:$("qlkpr").value.trim()}:null;try{ancFind()}finally{LKDN="";LKID=null}};
+["qlkd","qlkno","qlkpr"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")$("qlkb").click()}));
+$("san").onclick=$("sa").onclick=()=>{lkClear();ancFind()};
 function ancFind(){if(VER)return verFind();$("qlk").hidden=true;const src=()=>[...ancSrc(),...DB.r.filter(d=>(d.annee||"2026-2027")===ANNEE)];
   curA=null;$("wa").hidden=true;$("alist").hidden=true;$("ea").textContent="";
   const parMat=qaMode()==="mat";let P;
   if(parMat){const q=cleanC($("qa").value);if(!q){$("qa").parentNode.classList.add("bad");$("ea").textContent="Saisissez un matricule.";$("qa").focus();return}
-    const R=window.KTAPI&&PUBLIC?KTAPI.pubAnciens(q,LKDN,DB):null;
-    if(R&&R.verrou){$("qlkt").textContent="Le matricule "+q+" est déjà pré-inscrit pour "+ANNEE+". Saisissez la date de naissance pour rééditer la fiche ou modifier les informations personnelles.";$("qlk").hidden=false;if(LKDN)$("ea").textContent="Cette date de naissance ne correspond pas au matricule "+q+".";$("qlkd").focus();return}
+    if(PUBLIC&&!LKDN)return lkAsk(q);
+    let R=null;if(window.KTAPI&&PUBLIC){try{R=KTAPI.pubAnciens(q,LKDN,DB,LKID)}catch(e){R={error:"Le serveur ne répond pas. Réessayez dans un instant."}}}
+    if(R&&!R.ok){$("ea").textContent=R.error||"Recherche impossible.";lkAsk(q,!!LKID);return}
+    if(R&&R.verrou){if(!R.sansDate||LKID)$("ea").textContent=R.sansDate?"Ce nom et ces prénoms ne correspondent pas au matricule "+q+".":"Aucun dossier ne correspond au matricule "+q+" avec cette date de naissance.";lkAsk(q,!!R.sansDate);return}
     const AS=src(),hit=findIn(AS,q);if(!hit){$("ea").textContent="Aucun ancien avec le matricule « "+q+" » dans l'historique des inscrits.";return}
     P=[AS.filter(d=>d.pid===hit.pid)]}
   else{const o=qaIdent();if(!o)return;
@@ -2523,7 +2532,7 @@ $("a_dsave").onclick=async()=>{const d=curDup;if(!d||$("pa").classList.contains(
   const n=dupVals(),e=valid(n,F.filter(f=>DPERSO.includes(f[0])));if(e){$("ea2").textContent=e;return}
   if(!dupChanged().length){$("ea2").textContent="Aucune modification à enregistrer.";return}
   if(!await askV("Modification de la pré-inscription de "+d.nom+" "+d.prenom+"."))return;
-  if(window.KTAPI&&PUBLIC){const b=$("a_dsave");b.disabled=true;try{const r=await KTAPI.pubMaj({mat:d.mat||d.pid||d.code,dn:d.dn,d:n});Object.assign(d,r.fiche)}catch(x){$("ea2").textContent="Modification non enregistrée : "+x.message;return}finally{b.disabled=false}}
+  if(window.KTAPI&&PUBLIC){const b=$("a_dsave");b.disabled=true;try{const r=await KTAPI.pubMaj({mat:d.mat||d.pid||d.code,dn:String(d.dn||"").slice(0,10),nom:d.nom,pre:d.prenom,d:n});Object.assign(d,r.fiche)}catch(x){$("ea2").textContent="Modification non enregistrée : "+x.message;return}finally{b.disabled=false}}
   else{const old={nom:d.nom,prenom:d.prenom,dn:d.dn,lieu:d.lieu};Object.assign(d,n);d.modif=new Date().toISOString();idFixRecord(d.pid,n,old);log("Modification des informations personnelles",d.code);save()}
   dupOpen(d,false);await infoMsg("Modification réussie");showFiche(preView(d),true)};
 function ancLoad(H){

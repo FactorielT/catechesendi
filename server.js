@@ -129,6 +129,28 @@ const route = (name, handler) => app.all(["/api/" + name, "/api/" + name + ".php
 });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PAIE = require("./paiement")({ app, pool, tx, upsert, getParam, HttpError });
+// ---------- preuve d'identité exigée des visiteurs avant de lire ou de modifier un dossier existant
+const ISO = /^\d{4}-\d{2}-\d{2}$/, DOSSIER = ["historique_inscription", "inscription", "preinscription"];
+async function dossier(db, mat, sauf = "") {
+  let out = [];
+  if (mat) for (const t of DOSSIER) out = out.concat((await db.query(`SELECT nom,prenoms,date_naissance,lieu_naissance,annee FROM ${t} WHERE matricule=$1 AND id<>$2`, [mat, t === "preinscription" ? sauf : ""])).rows);
+  return out;
+}
+const sansDate = rows => rows.length > 0 && !rows.some(r => ISO.test(r.date_naissance || ""));
+// La date de naissance enregistrée ; à défaut de toute date dans le dossier (anciens imports), le nom exact et les prénoms
+function prouve(rows, p) {
+  if (!rows.length || !p) return false;
+  if (!sansDate(rows)) return ISO.test(p.dn || "") && rows.some(r => r.date_naissance === p.dn);
+  return !!norm(p.nom) && rows.some(r => norm(r.nom) === norm(p.nom) && preOk(r.prenoms, p.pre));
+}
+// Essais répétés sur un même matricule : 10 erreurs au maximum par quart d'heure
+const ESSAIS = new Map(), QUART = 15 * 60000;
+function frein(req, mat) {
+  const k = req.ip + "|" + mat, now = Date.now(); if (ESSAIS.size > 5000) for (const [c, v] of ESSAIS) if (now - v.t > QUART) ESSAIS.delete(c);
+  let e = ESSAIS.get(k); if (!e || now - e.t > QUART) { e = { n: 0, t: now }; ESSAIS.set(k, e); }
+  if (e.n >= 10) fail("Trop d'essais pour ce matricule. Réessayez dans 15 minutes, ou contactez le bureau de la catéchèse.", 429);
+  return async () => { e.n++; await sleep(800); };
+}
 // Visiteur du site : une pré-inscription n'est jamais « inscrite » ni « payée » par le navigateur ; le montant vient des paramètres
 function assainir(d, cfg) {
   d.statut = "pre"; delete d.ins; delete d.recu;
@@ -174,7 +196,10 @@ route("sync", async (req, res) => {
   if (!Array.isArray(ch) || ch.length > 1000) fail("Requête invalide");
   let n = 0, skip = 0;
   await tx(async db => {
-    const fix = {}; let cfgPub;
+    const fix = {}; let cfgPub, curPub; const avant = {};
+    if (!u) for (const c of ch) if (c && c.t === "correction_identite" && c.d && c.d.v && c.d.v.avant) { const a = c.d.v.avant; avant[String(c.id || "")] = { dn: String(a.dn || ""), nom: String(a.nom || ""), pre: String(a.prenom || "") }; }
+    // la preuve est jugée sur le dossier tel qu'il était avant cet envoi
+    const prouves = {}; for (const id of Object.keys(avant)) { const rows = await dossier(db, id); if (prouve(rows, avant[id])) prouves[id] = rows; }
     for (const c of ch) {
       const t = String(c.t || ""), id = String(c.id || ""), op = c.op === "del" ? "del" : "up", d = c.d;
       if (!id || id.length > 120) { skip++; continue; }
@@ -187,8 +212,27 @@ route("sync", async (req, res) => {
       if (!u) { // visiteur du site : ajouts seulement
         if (!PUB.has(t) || op !== "up" || !d || typeof d !== "object") { skip++; continue; }
         if (t === "inscription") { skip++; continue; } // l'inscription est validée par le bureau ou par un paiement confirmé
-        if (t === "preinscription") { if (cfgPub === undefined) cfgPub = await getParam(db, "cfg"); assainir(d, cfgPub); }
-        if (t === "correction_identite") { await upsert(db, t, id, d); fix[id] = d.v; } else await upsert(db, t, id, d, true);
+        if (t === "preinscription") { 
+          if (cfgPub === undefined) { cfgPub = await getParam(db, "cfg"); curPub = String((await getParam(db, "cur")) || ""); }
+          if (!curPub) fail("Aucune année catéchétique ouverte.");
+          assainir(d, cfgPub); d.annee = curPub;
+          // matricule déjà connu : la personne doit prouver qu'il s'agit bien de son dossier
+          for (const m of new Set([d.mat, d.pid, d.code].map(x => String(x || "")).filter(Boolean))) {
+            const rows = await dossier(db, m, id); if (!rows.length) continue;
+            if (!prouve(rows, avant[m]) && !prouve(rows, { dn: d.dn, nom: d.nom, pre: d.prenom })) fail("Identité non vérifiée pour le matricule " + m, 403);
+            if ((await db.query("SELECT 1 FROM preinscription WHERE matricule=$1 AND annee=$2 AND id<>$3 LIMIT 1", [m, curPub, id])).rows.length) fail("Le matricule " + m + " est déjà pré-inscrit pour " + curPub, 409);
+          }
+        }
+        if (t === "correction_identite") { // refusée sans la date de naissance enregistrée (ou nom et prénoms si aucune date)
+          const rows = prouves[id], v = d.v && typeof d.v === "object" ? d.v : {};
+          if (!rows) { skip++; continue; }
+          const old = rows.slice().sort((x, y) => String(y.annee || "").localeCompare(String(x.annee || "")))[0], fx = { date: new Date().toISOString().slice(0, 10), op: "SITE INTERNET", avant: { nom: old.nom || "", prenom: old.prenoms || "", dn: old.date_naissance || "", lieu: old.lieu_naissance || "" } };
+          for (const k of ["nom", "prenom", "lieu"]) fx[k] = String(v[k] || "").trim().slice(0, 255);
+          fx.dn = ISO.test(v.dn || "") ? v.dn : "";
+          await upsert(db, t, id, { k: id, v: fx }); fix[id] = fx;
+          const h = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+          await upsert(db, "historique_operation", h, { _id: h, t: new Date().toLocaleString("fr-FR", { timeZone: "Africa/Abidjan" }), u: "Site internet", a: "Correction d'identité par la famille. Avant : " + [fx.avant.nom, fx.avant.prenom, fx.avant.dn, fx.avant.lieu].join(" / "), c: id });
+        } else await upsert(db, t, id, d, true);
         n++; continue;
       }
       if (t === "utilisateur" && !isSA(u)) { // un utilisateur ne peut que changer son propre mot de passe
@@ -214,8 +258,14 @@ route("public", async (req, res) => {
   if (a === "anciens") { // matricule exact, ou nom + date + lieu de naissance exacts et prénoms (règle preOk)
     const qq = String(b.q || "").trim(), dn = String(b.dn || "").trim(), N = norm(b.nom), L = norm(b.lieu), P = preToks(b.pre);
     const keys = new Set();
-    if (qq) {
+    if (qq) { // matricule seul : rien n'est renvoyé, pas même son existence
+      const verrou = o => res.json(Object.assign({ ok: true, verrou: true, hist: [], encours: [] }, o || {}));
+      if (!dn && !N) return verrou();
+      const rate = frein(req, qq);
       for (const t of ["historique_inscription", "inscription", "preinscription"]) (await pool.query(`SELECT DISTINCT matricule FROM ${t} WHERE matricule=$1 OR code=$1 LIMIT 20`, [qq])).rows.forEach(r => r.matricule && keys.add(r.matricule));
+      let vide = false;
+      for (const m of [...keys]) { const rows = await dossier(pool, m); if (!prouve(rows, { dn, nom: b.nom, pre: b.pre })) { keys.delete(m); if (sansDate(rows)) vide = true; } }
+      if (!keys.size) { if (vide && !N) return verrou({ sansDate: true }); await rate(); return verrou(vide ? { sansDate: true } : {}); }
     } else {
       if (!N || !P.length || !L || !/^\d{4}-\d{2}-\d{2}$/.test(dn)) fail("Nom, prénoms, date et lieu de naissance obligatoires");
       for (const t of ["historique_inscription", "inscription", "preinscription"]) (await pool.query(`SELECT matricule,nom,prenoms,lieu_naissance FROM ${t} WHERE date_naissance=$1`, [dn])).rows.forEach(r => {
@@ -225,10 +275,6 @@ route("public", async (req, res) => {
     const K = [...keys].slice(0, 20); if (!K.length) return res.json({ ok: true, hist: [], encours: [] });
     const hist = (await rawRows(pool, "SELECT data FROM historique_inscription WHERE matricule = ANY($1)", [K])).concat(await rawRows(pool, "SELECT data FROM inscription WHERE matricule = ANY($1) AND (annee IS NULL OR annee<>$2)", [K, cur]));
     const enc2 = (await rawRows(pool, "SELECT data FROM inscription WHERE matricule = ANY($1) AND annee=$2", [K, cur])).concat(await rawRows(pool, "SELECT data FROM preinscription WHERE matricule = ANY($1) AND annee=$2", [K, cur]));
-    if (qq && enc2.length) { // déjà pré-inscrit, matricule seul : la date de naissance est demandée avant d'ouvrir la fiche
-      const ok = dn && enc2.concat(hist).some(j => { try { return String(JSON.parse(j).dn || "").slice(0, 10) === dn; } catch (e) { return false; } });
-      if (!ok) { if (dn) await sleep(800); return res.json({ ok: true, verrou: true, hist: [], encours: [] }); }
-    }
     return res.type("application/json").send('{"ok":true,"hist":' + list(hist) + ',"encours":' + list(enc2) + "}");
   }
   if (a === "payer") { if (req.method !== "POST") fail("Méthode non autorisée", 405); return res.json(Object.assign({ ok: true }, await PAIE.payer(req, b, cur))); }
@@ -236,23 +282,25 @@ route("public", async (req, res) => {
   if (a === "verif") { // vérification de l'inscription de l'année en cours (date de naissance toujours exigée)
     const mat = String(b.mat || "").trim().toUpperCase(), dn = String(b.dn || "").trim(), N = norm(b.nom), L = norm(b.lieu);
     if (!cur) fail("Aucune année catéchétique ouverte.");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dn) || (!mat && (!N || !L || !preToks(b.pre).length))) fail("Matricule et date de naissance, ou nom, prénoms, date et lieu de naissance obligatoires");
-    const vus = new Map();
-    for (const t of ["inscription", "historique_inscription", "preinscription"]) for (const r of (await pool.query(`SELECT matricule,code,nom,prenoms,lieu_naissance,data FROM ${t} WHERE annee=$1 AND date_naissance=$2`, [cur, dn])).rows) {
-      if (mat ? (r.matricule !== mat && r.code !== mat) : !(norm(r.nom) === N && norm(r.lieu_naissance) === L && preOk(r.prenoms, b.pre))) continue;
+    if (mat ? (!ISO.test(dn) && !N) : (!ISO.test(dn) || !N || !L || !preToks(b.pre).length)) fail("Matricule et date de naissance, ou nom, prénoms, date et lieu de naissance obligatoires");
+    const vus = new Map(), rate = mat ? frein(req, mat) : () => sleep(800); let vide = false;
+    for (const t of ["inscription", "historique_inscription", "preinscription"]) for (const r of (await pool.query(`SELECT matricule,code,nom,prenoms,lieu_naissance,data FROM ${t} WHERE annee=$1 AND ` + (mat ? "(matricule=$2 OR code=$2)" : "date_naissance=$2"), [cur, mat || dn])).rows) {
+      if (mat) { const rows = await dossier(pool, r.matricule); if (!prouve(rows, { dn, nom: b.nom, pre: b.pre })) { if (sansDate(rows)) vide = true; continue; } }
+      else if (!(norm(r.nom) === N && norm(r.lieu_naissance) === L && preOk(r.prenoms, b.pre))) continue;
       const k = r.matricule || r.code; if (vus.has(k)) continue;
       let d; try { d = JSON.parse(r.data); } catch (e) { continue; }
       if (t === "preinscription") { const p = { statut: "pre" }; for (const c of ["nom", "prenom", "mat", "pid", "code", "annee", "cat", "niv", "jour"]) p[c] = d[c]; d = p; } else d.statut = "ins";
       vus.set(k, d);
     }
-    if (!vus.size) await sleep(800);
-    return res.json({ ok: true, res: [...vus.values()].slice(0, 5) });
+    if (!vus.size) { if (vide && !N) return res.json({ ok: true, res: [], sansDate: true }); await rate(); }
+    return res.json({ ok: true, sansDate: vide && !vus.size, res: [...vus.values()].slice(0, 5) });
   }
   if (a === "maj") { // ancien déjà pré-inscrit : correction des informations personnelles par la famille (matricule + date de naissance)
     if (req.method !== "POST") fail("Méthode non autorisée", 405);
     const mat = String(b.mat || "").trim(), dn = String(b.dn || "").trim(), src = b.d;
     if (!cur) fail("Aucune année catéchétique ouverte.");
-    if (!mat || !/^\d{4}-\d{2}-\d{2}$/.test(dn) || !src || typeof src !== "object") fail("Requête invalide");
+    if (!mat || !src || typeof src !== "object") fail("Requête invalide");
+    const rate = frein(req, mat); if (!prouve(await dossier(pool, mat), { dn, nom: b.nom, pre: b.pre })) { await rate(); fail("Fiche introuvable pour ce matricule et cette date de naissance.", 404); }
     const n = {};
     for (const k of PERSO) if (k in src) n[k] = String(src[k] == null ? "" : src[k]).trim().slice(0, 255);
     if (n.nom) n.nom = n.nom.toUpperCase();
@@ -263,7 +311,7 @@ route("public", async (req, res) => {
     const fiche = await tx(async db => {
       let out = null, old = null;
       for (const t of ["preinscription", "inscription"]) for (const row of (await db.query(`SELECT id,data FROM ${t} WHERE matricule=$1 AND annee=$2 FOR UPDATE`, [mat, cur])).rows) {
-        const d = JSON.parse(row.data); if (String(d.dn || "").slice(0, 10) !== dn) continue;
+        const d = JSON.parse(row.data);
         if (!old) old = { nom: d.nom, prenom: d.prenom, dn: d.dn, lieu: d.lieu };
         if (n.jour && !JOURS.includes(n.jour) && n.jour !== d.jour) fail("Jour de cours inconnu");
         Object.assign(d, n); d.modif = new Date().toISOString(); d.modifPar = "SITE INTERNET";
@@ -280,7 +328,7 @@ route("public", async (req, res) => {
       await upsert(db, "historique_operation", hid, { _id: hid, t: quand.toLocaleString("fr-FR"), u: "Site internet", a: "Modification des informations personnelles (duplicata)" + (ch.length ? " — identité : " + ch.join(", ") : ""), c: mat });
       return out;
     });
-    if (!fiche) { await sleep(800); fail("Fiche introuvable pour ce matricule et cette date de naissance.", 404); }
+    if (!fiche) fail("Aucune pré-inscription pour " + cur + " avec ce matricule.", 404);
     const rep = { modif: fiche.modif }; Object.keys(n).forEach(k => { rep[k] = fiche[k]; });
     return res.json({ ok: true, fiche: rep });
   }
@@ -302,7 +350,9 @@ route("public", async (req, res) => {
         (await pool.query(`SELECT data,nom,prenoms FROM ${t} WHERE annee=$1 AND date_naissance=$2`, [y, dn])).rows.forEach(r => { if (norm(r.nom) === N && norm(r.prenoms) === P) raw.push(r.data); });
       }
     }
-    raw = raw.slice(0, 10);
+    // le résultat ne demande ni contacts, ni parents, ni photo : ils ne quittent pas le serveur
+    const cache = PERSO.filter(k => !["civ", "nom", "prenom"].includes(k) && (m || !["dn", "lieu"].includes(k))).concat(["photo", "pay"]);
+    raw = raw.slice(0, 10).map(j => { try { const d = JSON.parse(j); for (const k of cache) delete d[k]; return JSON.stringify(d); } catch (e) { return "null"; } }).filter(j => j !== "null");
     const keys = raw.map(j => { try { const d = JSON.parse(j); const k = d.mat || d.pid || d.code || ""; return k ? y + "|" + k : null; } catch (e) { return null; } }).filter(Boolean);
     const rs = keys.length ? await rawRows(pool, "SELECT data FROM resultat WHERE id = ANY($1)", [keys]) : [];
     return res.type("application/json").send('{"ok":true,"recs":' + list(raw) + ',"res":' + list(rs) + "}");
