@@ -308,7 +308,7 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
     <div class="grid">
       <div><label for="ulog">Login *</label><input id="ulog" autocapitalize="characters" placeholder="Ex : BRISSI"></div>
       <div><label for="unom">Nom et prénoms</label><input id="unom"></div>
-      <div><label for="upw" id="upwl">Mot de passe *</label><div style="display:flex;gap:6px"><input id="upw" type="password" autocomplete="new-password"><button type="button" class="btn sec" id="upwe" style="padding:6px 10px;font-size:.85rem">Afficher</button></div></div>
+      <div><label for="upw" id="upwl">Mot de passe *</label><div style="display:flex;gap:6px"><input id="upw" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" data-case="keep" autocomplete="new-password"><button type="button" class="btn sec" id="upwe" style="padding:6px 10px;font-size:.85rem">Afficher</button></div></div>
       <div><label for="ugrp">Groupe *</label><select id="ugrp"></select></div>
       <div><label for="ucat">Catégorie (responsables)</label><select id="ucat"><option value="">—</option><option>ENFANT</option><option>JEUNE</option><option>ADULTE</option></select></div>
       <div><label for="univ">Niveau (responsable niveau)</label><select id="univ"><option value="">—</option><option>1ÈRE ANNÉE</option><option>2ÈME ANNÉE</option><option>3ÈME ANNÉE</option><option>4ÈME ANNÉE</option><option>5ÈME ANNÉE</option></select></div>
@@ -1361,9 +1361,9 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
 <div id="cfm" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="cfmt"><div id="cfmi" aria-hidden="true"></div><h2 id="cfmt" aria-live="assertive"></h2><p id="cfmd"></p><div class="row" id="cfmb" style="justify-content:center"></div><div id="cfmp" aria-hidden="true" hidden></div></div></div>
 <div id="plist" hidden></div>
 <div id="pwdlg" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="pwt"><h2 id="pwt" class="ptitle" style="margin-bottom:12px">CHANGER MON MOT DE PASSE</h2>
-<label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password">
-<label for="pw1" style="margin-top:8px">Nouveau mot de passe (4 caractères minimum)</label><input id="pw1" type="password" autocomplete="new-password">
-<label for="pw2" style="margin-top:8px">Confirmer le nouveau mot de passe</label><input id="pw2" type="password" autocomplete="new-password">
+<label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" data-case="keep" autocomplete="current-password">
+<label for="pw1" style="margin-top:8px">Nouveau mot de passe (4 caractères minimum)</label><input id="pw1" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" data-case="keep" autocomplete="new-password">
+<label for="pw2" style="margin-top:8px">Confirmer le nouveau mot de passe</label><input id="pw2" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" data-case="keep" autocomplete="new-password">
 <p class="err" id="pwm" style="margin:8px 0 0"></p><div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" id="pwok">Enregistrer</button><button type="button" class="btn sec" id="pwno">Annuler</button></div></div></div>
 <div id="paym" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="pmt"><h2 id="pmt">Paiement Mobile Money</h2><div id="pmb"></div></div></div>
 <div id="fiche" hidden><div class="card"><div class="row noprint fbar" style="margin-bottom:12px;position:sticky;top:-16px;z-index:2;background:var(--card);padding:10px 0;justify-content:flex-end;border-bottom:1px solid var(--bd)"><button class="btn" id="pr">Imprimer / PDF</button><button class="btn sec" id="fclose">Fermer</button></div><div class="fh"><img id="fl" alt="Logo"><div><b>PAROISSE NOTRE-DAME DE L’INCARNATION</b><br>Catéchèse — Année KT <span id="fyr">2026-2027</span></div></div><h2 id="ft" style="text-align:center"></h2><div id="fb"></div>
@@ -2079,7 +2079,7 @@ $("rl_pdf").onclick=()=>{const rows=RLROWS;if(!rows.length)return infoMsg("Aucun
 const UPSKIP=/^(password|email|cf-email|email-news)$|mail/i;
 document.addEventListener("input",e=>{const el=e.target;if(!el||el.tagName!=="INPUT")return;const ty=(el.type||"text").toLowerCase();if(!["text","search","tel"].includes(ty)||UPSKIP.test(el.id||"")||el.dataset.case==="keep")return;
   const u=el.value.toUpperCase();if(u!==el.value){const s=el.selectionStart,f=el.selectionEnd;el.value=u;try{el.setSelectionRange(s,f)}catch(x){}}},true);
-(function(){const st=document.createElement("style");st.textContent='input[type=text],input:not([type]),input[type=search]{text-transform:uppercase}input[type=text]::placeholder,input:not([type])::placeholder{text-transform:none}input[id*=mail i]{text-transform:none}';document.head.appendChild(st)})();
+(function(){const st=document.createElement("style");st.textContent='input[type=text],input:not([type]),input[type=search]{text-transform:uppercase}input[type=text]::placeholder,input:not([type])::placeholder{text-transform:none}input[id*=mail i],#upw,#pw0,#pw1,#pw2,#lkp{text-transform:none!important}';document.head.appendChild(st)})();
 // Attribution du niveau enseigné aux animateurs (année en cours modifiable)
 let ATCAT="",ATLV=null,ATDRAFT={},ATSEL=new Set(),ATSORT={i:-1,dir:1};
 const atKey=d=>(d.code||d.pid)+"|"+d.annee;
