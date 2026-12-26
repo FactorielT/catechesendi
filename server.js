@@ -38,6 +38,17 @@ const fail = (msg, code = 400) => { throw new HttpError(code, msg); };
 const userOf = req => (req.session && req.session.ktUser) || null;
 const isSA = u => !!u && u.groupe === "SuperAdmin";
 const needUser = req => { const u = userOf(req); if (!u) fail("Connexion requise", 401); return u; };
+// ---------- compte principal : seul à pouvoir gérer année, paiements, matricules, importation, historique des opérations, comptes, archives et modification des données
+const PRINCIPAL = String(process.env.COMPTE_PRINCIPAL || "FACTORIEL").trim().toUpperCase();
+async function estPrincipal(db, u) {
+  if (!isSA(u)) return false;
+  if (u.login === PRINCIPAL) return true;
+  // première installation : tant que le compte principal n'existe pas, un SuperAdmin peut le créer
+  return !(await db.query("SELECT 1 FROM utilisateur WHERE id=$1", [PRINCIPAL])).rows.length;
+}
+const CFG_PRINC = ["frais", "mode", "ops", "montant", "mat", "histSeeded", "saDefDel"];
+const T_PRINC = new Set(["annee_catechetique", "archivage", "historique_inscription", "historique_preinscription"]);
+const DEL_PRINC = new Set(["inscription", "preinscription", "animateur", "sacrement", "historique_operation"]);
 const enc = v => JSON.stringify(v === undefined ? null : v);
 // Valeur d'une colonne lisible : 'a|b' = première valeur non vide, 'v.x' = imbriqué, '#x' = chiffres, '@x' = texte long
 function jget(d, p) {
@@ -177,17 +188,18 @@ route("auth", async (req, res) => {
 });
 // ---------- chargement complet (application de gestion)
 route("state", async (req, res) => {
-  const u = needUser(req); const parts = [];
+  const u = needUser(req), princ = await estPrincipal(pool, u); const parts = [];
   for (const t of Object.keys(TABLES)) {
     let rows;
     if (t === "utilisateur") {
       rows = (await pool.query("SELECT id,data FROM utilisateur ORDER BY seq")).rows
-        .filter(r => isSA(u) || r.id === u.login).map(r => { const d = JSON.parse(r.data); delete d.mdp; return JSON.stringify(d); });
-    } else rows = await rawRows(pool, `SELECT data FROM ${t} ORDER BY seq ${t === "historique_operation" ? "DESC" : "ASC"}`);
+        .filter(r => princ || r.id === u.login).map(r => { const d = JSON.parse(r.data); delete d.mdp; return JSON.stringify(d); });
+    } else if (t === "historique_operation" && !princ) rows = [];
+    else rows = await rawRows(pool, `SELECT data FROM ${t} ORDER BY seq ${t === "historique_operation" ? "DESC" : "ASC"}`);
     parts.push(JSON.stringify(t) + ":" + list(rows));
   }
   const pr = (await pool.query("SELECT cle,valeur FROM parametres")).rows.map(r => { let v = null; try { const j = JSON.parse(r.valeur); v = j && "v" in j ? j.v : null; } catch (e) {} return JSON.stringify(r.cle) + ":" + enc(v); });
-  res.type("application/json").send('{"ok":true,"tables":{' + parts.join(",") + '},"params":{' + pr.join(",") + '},"paiement":' + enc(PAIE.infoPublique()) + ',"user":' + enc(u) + "}");
+  res.type("application/json").send('{"ok":true,"tables":{' + parts.join(",") + '},"params":{' + pr.join(",") + '},"paiement":' + enc(PAIE.infoPublique()) + ',"user":' + enc(Object.assign({}, u, { principal: princ })) + "}");
 });
 // ---------- enregistrement des modifications
 route("sync", async (req, res) => {
@@ -196,6 +208,7 @@ route("sync", async (req, res) => {
   if (!Array.isArray(ch) || ch.length > 1000) fail("Requête invalide");
   let n = 0, skip = 0;
   await tx(async db => {
+    const princ = u ? await estPrincipal(db, u) : false;
     const fix = {}; let cfgPub, curPub; const avant = {};
     if (!u) for (const c of ch) if (c && c.t === "correction_identite" && c.d && c.d.v && c.d.v.avant) { const a = c.d.v.avant; avant[String(c.id || "")] = { dn: String(a.dn || ""), nom: String(a.nom || ""), pre: String(a.prenom || "") }; }
     // la preuve est jugée sur le dossier tel qu'il était avant cet envoi
@@ -205,6 +218,10 @@ route("sync", async (req, res) => {
       if (!id || id.length > 120) { skip++; continue; }
       if (t === "parametres") {
         if (!u || !/^[a-zA-Z]{1,40}$/.test(id)) { skip++; continue; }
+        if (!princ) { // les autres comptes gardent la liste des professions et les signataires ; le reste vient toujours de la base
+          if (id !== "cfg" || op === "del" || !d || !d.v || typeof d.v !== "object") { skip++; continue; }
+          const old = (await getParam(db, "cfg")) || {}; for (const k of CFG_PRINC) { if (k in old) d.v[k] = old[k]; else delete d.v[k]; }
+        }
         if (op === "del") await db.query("DELETE FROM parametres WHERE cle=$1", [id]); else await saveParam(db, id, d && typeof d === "object" ? d.v : null);
         n++; continue;
       }
@@ -235,12 +252,14 @@ route("sync", async (req, res) => {
         } else await upsert(db, t, id, d, true);
         n++; continue;
       }
-      if (t === "utilisateur" && !isSA(u)) { // un utilisateur ne peut que changer son propre mot de passe
+      if (!princ && (T_PRINC.has(t) || (op === "del" && DEL_PRINC.has(t)))) { skip++; continue; }
+      if (!princ && t === "historique_operation") { if (d && typeof d === "object") { await upsert(db, t, id, d, true); n++; } else skip++; continue; }
+      if (t === "utilisateur" && !princ) { // un utilisateur ne peut que changer son propre mot de passe
         if (op !== "up" || id !== u.login || !d || !d.mdp) { skip++; continue; }
         await db.query("UPDATE utilisateur SET mot_de_passe_hash=$1 WHERE id=$2", [await bcrypt.hash(String(d.mdp), 10), id]); n++; continue;
       }
-      if (op === "del") { if (t === "utilisateur" && id === u.login) { skip++; continue; } await db.query(`DELETE FROM ${t} WHERE id=$1`, [id]); }
-      else { if (!d || typeof d !== "object") { skip++; continue; } if (t === "preinscription") await PAIE.proteger(db, d); await upsert(db, t, id, d); if (t === "correction_identite") fix[id] = d.v; }
+      if (op === "del") { if (t === "utilisateur" && (id === u.login || id === PRINCIPAL)) { skip++; continue; } await db.query(`DELETE FROM ${t} WHERE id=$1`, [id]); }
+      else { if (!d || typeof d !== "object") { skip++; continue; } if (t === "preinscription") await PAIE.proteger(db, d); if (t === "utilisateur" && id === PRINCIPAL) { d.groupe = "SuperAdmin"; d.actif = true; } await upsert(db, t, id, d); if (t === "correction_identite") fix[id] = d.v; }
       n++;
     }
     for (const [pid, fx] of Object.entries(fix)) await applyFix(db, pid, fx);
@@ -394,9 +413,9 @@ route("param", async (req, res) => {
   const k = String((req.body || {}).k || ""); if (k !== "ktsite") fail("Paramètre inconnu");
   await saveParam(pool, k, (req.body || {}).v === undefined ? null : req.body.v); res.json({ ok: true });
 });
-// ---------- suivi des paiements en ligne (SuperAdmin et Admin)
+// ---------- suivi des paiements en ligne (compte principal)
 route("paiements", async (req, res) => {
-  const u = needUser(req); if (!["SuperAdmin", "Admin"].includes(u.groupe)) fail("Réservé à l'administration", 403);
+  const u = needUser(req); if (!(await estPrincipal(pool, u))) fail("Réservé au compte principal", 403);
   if (req.method === "POST") { const ref = String((req.body || {}).ref || ""); if (!PAIE.REF.test(ref)) fail("Référence invalide"); await PAIE.traiter(ref); }
   res.json(Object.assign({ ok: true }, await PAIE.liste(req)));
 });

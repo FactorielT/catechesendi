@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node server.js",
     "init-db": "node scripts/init-db.js",
-    "update-db": "node scripts/init-db.js --update"
+    "update-db": "node scripts/init-db.js --update",
+    "mot-de-passe": "node scripts/mot-de-passe.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

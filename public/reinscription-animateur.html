@@ -305,7 +305,7 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
     <div class="row" style="justify-content:center;gap:12px"><button type="button" class="btn rouge" id="sasave" style="margin:0">ENREGISTRER</button><button type="button" class="btn" id="saview">Voir le site</button><button type="button" class="btn danger" id="sareset">Rétablir le contenu d'origine</button></div>
   </div>
   <div class="card" id="pusers"><h2 class="ptitle">COMPTES UTILISATEURS</h2>
-    <p style="margin:-8px 0 14px;text-align:center;color:var(--mut)">Réservé au SuperAdmin. Le login est celui saisi sur la page de connexion. Tant qu'aucun SuperAdmin actif n'existe, l'application reste en mode démonstration (groupe au choix).</p>
+    <p style="margin:-8px 0 14px;text-align:center;color:var(--mut)">Réservé au compte principal. Le login est celui saisi sur la page de connexion.</p>
     <div class="grid">
       <div><label for="ulog">Login *</label><input id="ulog" autocapitalize="characters" placeholder="Ex : BRISSI"></div>
       <div><label for="unom">Nom et prénoms</label><input id="unom"></div>
@@ -319,8 +319,9 @@ body.site .page header .siteteam{grid-column:1/-1;justify-self:end;align-self:en
     <p class="err" id="umsg" style="margin:8px 0 0"></p>
     <h3>Droits par groupe</h3>
     <div class="tw" style="background:#fff;border-radius:10px"><table><thead><tr><th>Groupe</th><th>Droits</th></tr></thead><tbody>
-      <tr><td><b>SuperAdmin</b></td><td style="white-space:normal">Accès complet. Seul profil à voir : Année catéchétique (ouverture / fermeture), Numérotation des matricules, Importation Excel, Administration du site internet, Création des comptes utilisateurs, Archivage des données, Modification des données (et Données de test).</td></tr>
-      <tr><td><b>Admin</b></td><td style="white-space:normal">Tout, sauf les rubriques réservées au SuperAdmin : année catéchétique (ouverture / fermeture), numérotation des matricules, importation Excel, administration du site internet, création des comptes utilisateurs, archivage des données, modification des données.</td></tr>
+      <tr><td><b>Compte principal</b></td><td style="white-space:normal">Accès complet. Seul compte à voir : Année catéchétique (ouverture / fermeture), Paramètres de paiement, Numérotation des matricules, Importation Excel, Historique des opérations, Création des comptes utilisateurs, Archivage des données et Modification des données. Il ne peut être ni supprimé, ni désactivé.</td></tr>
+      <tr><td><b>SuperAdmin</b></td><td style="white-space:normal">Tout, sauf les rubriques du compte principal. Seul groupe à voir l'Administration du site internet.</td></tr>
+      <tr><td><b>Admin</b></td><td style="white-space:normal">Tout, sauf les rubriques du compte principal et l'administration du site internet.</td></tr>
       <tr><td><b>Responsable Catégorie</b></td><td style="white-space:normal">Mêmes restrictions que l'Admin, et ne voit que les enregistrements de sa catégorie.</td></tr>
       <tr><td><b>Responsable Niveau</b></td><td style="white-space:normal">Mêmes restrictions que l'Admin, et ne voit et ne consulte que les données de sa catégorie et de son niveau.</td></tr>
       <tr><td><b>Opérateur(trice)</b></td><td style="white-space:normal">Pré-inscriptions, inscriptions et consultation des listes de toutes les catégories et niveaux. Aucun accès aux actions réservées aux administrateurs.</td></tr>
@@ -1406,7 +1407,10 @@ const ACCESS={SuperAdmin:null,Admin:{deny:DENY_ADM},"Responsable Catégorie":{de
 const SITE=(window.KT_SITE&&["pre_n","pre_a","anim_n","anim_r","ver","res"].includes(window.KT_SITE.vue))?window.KT_SITE:null;
 const VUE=SITE?SITE.vue:(()=>{let v="";try{v=new URLSearchParams(location.search).get("vue")||((location.hash.match(/vue=(\w+)/)||[])[1])||""}catch(e){}return ["pre_n","pre_a","anim_n","anim_r","ver","res"].includes(v)?v:""})();
 const PUBLIC=!!VUE,VER=VUE==="ver";
-const can=v=>{const a=ACCESS[$("role").value];if(a===undefined)return false;if(!a)return true;if(Array.isArray(a))return a.some(x=>v===x||(x.startsWith("ph:")&&v.startsWith(x)));return !a.deny.includes(v)};
+// Rubriques du compte principal uniquement (le serveur applique la même règle)
+const PRINC=["year","pay","mat","imp","hist","users","arch","mod"];
+const estPrinc=()=>!window.KT_SERVER_USER||!!window.KT_SERVER_USER.principal;
+const can=v=>{if(PRINC.includes(v)&&!estPrinc())return false;const a=ACCESS[$("role").value];if(a===undefined)return false;if(!a)return true;if(Array.isArray(a))return a.some(x=>v===x||(x.startsWith("ph:")&&v.startsWith(x)));return !a.deny.includes(v)};
 // Périmètre des responsables : ne voient que leur catégorie (et leur niveau)
 let SC={cat:"",niv:""},CURU=null;
 function visible(d){const r=$("role").value;if(r==="Responsable Catégorie")return !SC.cat||d.cat===SC.cat;if(r==="Responsable Niveau")return (!SC.cat||d.cat===SC.cat)&&(!SC.niv||d.niv===SC.niv);return true}
@@ -2348,6 +2352,7 @@ function renderUsers(){if(!$("ugrp").options.length)GROUPS.forEach(g=>{const o=d
     be.onclick=()=>{UED=u;$("ulog").value=u.login;$("ulog").disabled=true;$("unom").value=u.nom||"";$("ugrp").value=u.groupe;$("ucat").value=u.cat||"";$("univ").value=u.niv||"";$("uact").checked=u.actif!==false;$("uchg").checked=!!u.chg;$("upw").value="";$("upw").placeholder="Laisser vide pour garder l'actuel";$("upwl").textContent="Nouveau mot de passe";$("ucancel").hidden=false;$("ulog").scrollIntoView({block:"center"})};
     bd.onclick=async()=>{if(u.groupe==="SuperAdmin"&&DB.users.filter(x=>x.groupe==="SuperAdmin"&&x.actif!==false&&x!==u).length===0&&hasSA()){$("umsg").textContent="Impossible de supprimer le dernier SuperAdmin actif.";return}
       if(!await askV("Suppression du compte « "+u.login+" »."))return;DB.users=DB.users.filter(x=>x!==u);if(u.login==="SUPERADMIN")DB.cfg.saDefDel=1;log("Suppression du compte utilisateur "+u.login,"");save();uReset();renderUsers();await infoMsg("Suppression réussie")};
+    const SU=window.KT_SERVER_USER;if(SU&&SU.principal&&u.login===SU.login){bd.hidden=true;const g=document.createElement("span");g.className="petat ok";g.style.marginLeft="8px";g.textContent="Compte principal";tr.firstChild.appendChild(g)}
     t.append(be,br,bd);tr.appendChild(t);tb.appendChild(tr)})}
 function uReset(){UED=null;["ulog","unom","upw"].forEach(i=>$(i).value="");$("upw").placeholder="";$("upw").type="password";$("upwe").textContent="Afficher";$("upwl").textContent="Mot de passe *";$("uchg").checked=false;$("ulog").disabled=false;$("ugrp").value="Opérateur(trice)";$("ucat").value="";$("univ").value="";$("uact").checked=true;$("ucancel").hidden=true;$("umsg").textContent=""}
 $("ucancel").onclick=uReset;
@@ -2360,6 +2365,7 @@ $("usave").onclick=async()=>{const lg=$("ulog").value.trim().toUpperCase().repla
   if((g==="Responsable Catégorie"||g==="Responsable Niveau")&&!c)return $("umsg").textContent="Choisissez la catégorie du responsable.";
   if(g==="Responsable Niveau"&&!n)return $("umsg").textContent="Choisissez le niveau du responsable.";
   if(UED&&UED.groupe==="SuperAdmin"&&(g!=="SuperAdmin"||!act)&&DB.users.filter(x=>x.groupe==="SuperAdmin"&&x.actif!==false&&x!==UED).length===0)return $("umsg").textContent="Il doit rester au moins un SuperAdmin actif.";
+  {const SU=window.KT_SERVER_USER;if(SU&&SU.principal&&UED&&UED.login===SU.login&&(g!=="SuperAdmin"||!act))return $("umsg").textContent="Le compte principal reste toujours actif et SuperAdmin."}
   if(!await askV((UED?"Modification":"Création")+" du compte « "+lg+" » ("+g+")."))return;
   const o={login:lg,nom:$("unom").value.trim(),groupe:g,cat:["Responsable Catégorie","Responsable Niveau"].includes(g)?c:"",niv:g==="Responsable Niveau"?n:"",actif:act,chg:$("uchg").checked,mdp:pw||(UED&&UED.mdp)||""};
   const mod=!!UED;if(UED)Object.assign(UED,o);else DB.users.push(o);log((mod?"Modification":"Création")+" du compte utilisateur "+lg+" ("+g+")","");save();uReset();renderUsers();
