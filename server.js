@@ -233,12 +233,14 @@ route("sync", async (req, res) => {
           if (cfgPub === undefined) { cfgPub = await getParam(db, "cfg"); curPub = String((await getParam(db, "cur")) || ""); }
           if (!curPub) fail("Aucune année catéchétique ouverte.");
           assainir(d, cfgPub); d.annee = curPub;
+          let connu = false; // un nouveau commence en 1ère année ; seule l'équipe, connectée, peut choisir un autre niveau
           // matricule déjà connu : la personne doit prouver qu'il s'agit bien de son dossier
           for (const m of new Set([d.mat, d.pid, d.code].map(x => String(x || "")).filter(Boolean))) {
-            const rows = await dossier(db, m, id); if (!rows.length) continue;
+            const rows = await dossier(db, m, id); if (!rows.length) continue; connu = true;
             if (!prouve(rows, avant[m]) && !prouve(rows, { dn: d.dn, nom: d.nom, pre: d.prenom })) fail("Identité non vérifiée pour le matricule " + m, 403);
             if ((await db.query("SELECT 1 FROM preinscription WHERE matricule=$1 AND annee=$2 AND id<>$3 LIMIT 1", [m, curPub, id])).rows.length) fail("Le matricule " + m + " est déjà pré-inscrit pour " + curPub, 409);
           }
+          if (!connu) { d.niv = "1ÈRE ANNÉE"; delete d.ancien; }
         }
         if (t === "correction_identite") { // refusée sans la date de naissance enregistrée (ou nom et prénoms si aucune date)
           const rows = prouves[id], v = d.v && typeof d.v === "object" ? d.v : {};

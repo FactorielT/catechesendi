@@ -2372,7 +2372,9 @@ $("usave").onclick=async()=>{const lg=$("ulog").value.trim().toUpperCase().repla
 // Pré-inscription
 buildForm($("fan"),"an_",FA,SECA);buildForm($("far"),"ar_",FA,SECA);buildForm($("fad"),"ad_",FA,SECA);["an_","ar_","ad_"].forEach(p=>{$(p+"exp").placeholder="Ex : 08 ans";$(p+"c1").placeholder="N° obligatoire";$(p+"c2").placeholder="Ex : 0101010101"});
 if(PUBLIC){["an_","ar_"].forEach(p=>{$(p+"niv").disabled=true})}
-buildForm($("fn"),"n_");(()=>{const s=$("n_niv");s.innerHTML="";const op=document.createElement("option");op.value=op.textContent="1\u00c8RE ANN\u00c9E";s.appendChild(op);s.value="1\u00c8RE ANN\u00c9E"})();buildForm($("fa"),"a_");buildForm($("fd"),"d_");buildForm($("fi"),"i_");
+buildForm($("fn"),"n_");// Nouveau catéchumène : 1ère année seulement sur le site ; de la 1ère à la 4ème pour l'équipe (personne venue d'une autre paroisse)
+(()=>{const s=$("n_niv");s.innerHTML="";(PUBLIC?ATTNIV.slice(0,1):ATTNIV.slice(0,4)).forEach(n=>{const op=document.createElement("option");op.value=op.textContent=n;s.appendChild(op)});s.value=ATTNIV[0];
+  if(!PUBLIC){const h=document.createElement("small");h.className="phn";h.style.cssText="grid-column:-2/-1;margin:-2px 0 4px";h.textContent="Vient d'une autre paroisse ? Choisissez l'année à suivre chez nous.";s.after(h)}})();buildForm($("fa"),"a_");buildForm($("fd"),"d_");buildForm($("fi"),"i_");
 ["",...DECS].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v||"— Choisir la décision —";$("idec").appendChild(o)});
 $("idec").onchange=()=>{$("idec").style.color=DECC[$("idec").value]||"var(--mut)"};
 function iEdit(on){$("fi").querySelectorAll("input,select,button,textarea").forEach(e=>{if(e.id!=="i_annee")e.disabled=!on});$("fi").classList.toggle("ro",!on)}
@@ -2420,11 +2422,11 @@ const payOffre=async d=>PUBLIC&&payMode()==="mobile"&&d.statut!=="ins"&&montant(
 function resetPay(p){updPay(p)}
 $("vn").onclick=async()=>{
   if(!DB.cur){$("en").textContent="Aucune année catéchétique ouverte.";return}
-  const o=collect("n_");o.niv="1\u00c8RE ANN\u00c9E";const e=valid(o);$("en").textContent=e;if(e)return;
-  if(!await askV("Enregistrement de la pré-inscription de "+o.nom.toUpperCase()+" "+o.prenom+"."))return;
+  const o=collect("n_");if(PUBLIC||!ATTNIV.slice(0,4).includes(o.niv))o.niv=ATTNIV[0];const e=valid(o);$("en").textContent=e;if(e)return;
+  if(!await askV("Enregistrement de la pré-inscription de "+o.nom.toUpperCase()+" "+o.prenom+(PUBLIC?"":" en "+o.niv)+"."))return;
   const r=await askPay("n_",o);if(r.err){$("en").textContent=r.err;return}
   o.pay=r.pay;o.nom=o.nom.toUpperCase();o.annee=ANNEE;o.code=nextCode(o);o.mat=o.code;o.pid=o.code;o.cree=new Date().toISOString();applyPayStatus(o,"NOUVEAU(ELLE)");
-  DB.r.push(o);log("Pré-inscription (nouveau)",o.code);save();
+  DB.r.push(o);log("Pré-inscription (nouveau)"+(o.niv===ATTNIV[0]?"":" venu(e) d'ailleurs, "+o.niv),o.code);save();
   $("cn").textContent=o.code;$("rnst").textContent=payStLbl(o);$("rnst").style.color=o.statut==="ins"?"#1f7a4d":"#b26a00";$("rn").hidden=false;fill("n_",{});resetPay("n_");await infoMsg("Enregistrement réussi");if(await payOffre(o))return;showFiche(o);pubDone()};
 const cleanC=code=>code.trim().toUpperCase().replace(/\s+/g,"");
 function findIn(L,code){const c=cleanC(code);if(!c)return null;return L.find(d=>d.code===c)||L.find(d=>d.mat===c)||L.find(d=>(d.hist||[]).some(h=>h.code===c))}
